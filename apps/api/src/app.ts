@@ -12,10 +12,13 @@ import { createAuthRouter } from '@/modules/auth/auth.router';
 import type { AuthRouterOptions } from '@/modules/auth/auth.router';
 import type { AuthService } from '@/modules/auth/auth.service';
 import { createHealthRouter } from '@/modules/health/health.router';
+import { createMenuRouter } from '@/modules/menu/menu.router';
+import type { MenuService } from '@/modules/menu/menu.service';
 
 export interface AppDependencies {
   restaurantConfig: RestaurantConfig;
   authService: AuthService;
+  menuService: MenuService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
@@ -53,6 +56,11 @@ export function createApp(deps: AppDependencies): Express {
       cookieSecure: deps.cookieSecure,
       loginRateLimit: deps.loginRateLimit,
     }),
+  );
+
+  app.use(
+    `${API_PREFIX}/menu`,
+    createMenuRouter({ menuService: deps.menuService, authService: deps.authService }),
   );
 
   app.use(notFoundHandler);

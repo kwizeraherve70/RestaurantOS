@@ -8,6 +8,9 @@ import { loadRestaurantConfig } from '@/config/restaurant-config';
 import { createLogger } from '@/lib/logger';
 import { createAuthRepository } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
+import { createMenuRepository } from '@/modules/menu/menu.repository';
+import { createMenuService } from '@/modules/menu/menu.service';
+import { noopPublisher } from '@/realtime/publisher';
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -22,9 +25,18 @@ async function main(): Promise<void> {
     audience: restaurantConfig.slug,
   });
 
+  // TODO(phase-1 realtime unit): replace with the Socket.IO publisher.
+  const publisher = noopPublisher;
+  const menuService = createMenuService({
+    repository: createMenuRepository(prisma),
+    publisher,
+    currency: restaurantConfig.currency,
+  });
+
   const app = createApp({
     restaurantConfig,
     authService,
+    menuService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },

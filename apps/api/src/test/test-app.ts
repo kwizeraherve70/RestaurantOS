@@ -6,6 +6,10 @@ import type { RestaurantConfig, Role } from '@resto/shared';
 import { createApp } from '@/app';
 import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
+import { createMenuService } from '@/modules/menu/menu.service';
+import { createRecordingPublisher } from '@/realtime/publisher';
+
+import { createFakeMenuRepository } from './fake-menu-repository';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
 export const TEST_JWT_SECRET = 'test-secret-that-is-at-least-32-characters-long';
@@ -57,7 +61,12 @@ export function createFakeAuthRepository(initial: AuthUserRecord[]) {
 
 export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: boolean } = {}) {
   const fake = createFakeAuthRepository(
-    options.users ?? [makeUser('owner'), makeUser('manager'), makeUser('kitchen'), makeUser('waiter')],
+    options.users ?? [
+      makeUser('owner'),
+      makeUser('manager'),
+      makeUser('kitchen'),
+      makeUser('waiter'),
+    ],
   );
   const authService = createAuthService({
     repository: fake.repository,
@@ -65,9 +74,17 @@ export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: 
     sessionTtlSeconds: 3600,
     audience: testRestaurantConfig.slug,
   });
+  const publisher = createRecordingPublisher();
+  const menu = createFakeMenuRepository();
+  const menuService = createMenuService({
+    repository: menu.repository,
+    publisher,
+    currency: testRestaurantConfig.currency,
+  });
   const app = createApp({
     restaurantConfig: testRestaurantConfig,
     authService,
+    menuService,
     checkDatabase: async () => {
       if (options.databaseUp === false) throw new Error('db down');
     },
@@ -76,5 +93,5 @@ export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: 
     cookieSecure: false,
     trustProxy: 0,
   });
-  return { app, authService, users: fake.users };
+  return { app, authService, users: fake.users, menuState: menu.state, publisher };
 }

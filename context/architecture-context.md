@@ -105,6 +105,23 @@ Restaurant · User(role) · Table(qrToken, zone, assignedWaiterId) · TableSessi
 
 API is served under `/api/v1/*`; sockets under `/socket.io`.
 
+### API endpoints (implemented)
+
+| Endpoint | Access |
+| --- | --- |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | public / public / staff |
+| `GET /health` | public |
+| `GET /menu` — customer view: visible categories + items (sold-out items stay listed with `available: false`), only the modifier groups those items use | public |
+| `GET /menu/manage` — everything, including hidden | kitchen, manager, owner |
+| `PUT /menu/items/:id/availability`, `PUT /menu/modifiers/:id/availability` — body `{ available }` | kitchen, manager, owner |
+| `POST/PATCH/DELETE /menu/categories[/:id]` — delete returns 409 `CONFLICT` while items remain | manager, owner |
+| `POST/PATCH/DELETE /menu/items[/:id]` — `modifierGroupIds` replaces links, in display order | manager, owner |
+| `POST/PATCH/DELETE /menu/modifier-groups[/:id]`, `POST /menu/modifier-groups/:id/modifiers`, `PATCH/DELETE /menu/modifiers/:id` | manager, owner |
+
+Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog` row in the same transaction. Request/response shapes live in `packages/shared/src/schemas/menu.ts`.
+
+Services emit realtime events through the `RealtimePublisher` interface (`apps/api/src/realtime/publisher.ts`), never Socket.IO directly; until the Socket.IO server is wired in, `server.ts` uses `noopPublisher`.
+
 ## Realtime Model
 
 Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events (names in `packages/shared`): `order.created`, `order.status_changed`, `order.ready`, `assistance.requested`, `assistance.resolved`, `menu.availability_changed`. Clients resync state over REST on reconnect.
