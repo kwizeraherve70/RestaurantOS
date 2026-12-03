@@ -118,7 +118,16 @@ API is served under `/api/v1/*`; sockets under `/socket.io`.
 | `POST/PATCH/DELETE /menu/items[/:id]` — `modifierGroupIds` replaces links, in display order | manager, owner |
 | `POST/PATCH/DELETE /menu/modifier-groups[/:id]`, `POST /menu/modifier-groups/:id/modifiers`, `PATCH/DELETE /menu/modifiers/:id` | manager, owner |
 
+| `GET /tables` — tables with assigned waiter and open session; never QR tokens | waiter, manager, owner |
+| `POST /tables/:id/close-session` — 409 if none open | waiter, manager, owner |
+| `GET /tables/manage` (includes `qrToken`), `POST /tables`, `PATCH /tables/:id`, `POST /tables/:id/rotate-qr`, `DELETE /tables/:id` (409 once the table has history — deactivate instead) | manager, owner |
+| `GET /tables/by-token/:qrToken` — guest table lookup, no side effects; unknown and inactive tables both 404 | public, rate-limited |
+| `POST /tables/by-token/:qrToken/session` — join the table's open session or open one; sets the `resto_guest` cookie | public, rate-limited |
+| `GET /tables/guest/session` — current guest table + session | guest cookie |
+
 Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog` row in the same transaction. Request/response shapes live in `packages/shared/src/schemas/menu.ts`.
+
+**Guest sessions:** scanning a QR code joins the table's single open `TableSession` (a row lock on the table serialises concurrent scans, so a party always shares one session). The guest gets an anonymous JWT in the httpOnly `resto_guest` cookie (issuer `restaurantos-guest`, audience = restaurant slug, 12 h), issued by the auth service; staff and guest tokens are never interchangeable. `requireGuestSession` re-checks on every request that the session is still OPEN and the table active, so closing a session or deactivating a table cuts guests off immediately. QR tokens are 18 random bytes (base64url, 24 chars); rotating one is audited (`table.qr_rotated`) and only stops the printed code — seated guests keep their session.
 
 Services emit realtime events through the `RealtimePublisher` interface (`apps/api/src/realtime/publisher.ts`), never Socket.IO directly; until the Socket.IO server is wired in, `server.ts` uses `noopPublisher`.
 

@@ -7,9 +7,11 @@ import { createApp } from '@/app';
 import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuService } from '@/modules/menu/menu.service';
+import { createTablesService } from '@/modules/tables/tables.service';
 import { createRecordingPublisher } from '@/realtime/publisher';
 
 import { createFakeMenuRepository } from './fake-menu-repository';
+import { createFakeTablesRepository, seedFakeTables } from './fake-tables-repository';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
 export const TEST_JWT_SECRET = 'test-secret-that-is-at-least-32-characters-long';
@@ -59,7 +61,13 @@ export function createFakeAuthRepository(initial: AuthUserRecord[]) {
   return { repository, users };
 }
 
-export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: boolean } = {}) {
+export function createTestApp(
+  options: {
+    users?: AuthUserRecord[];
+    databaseUp?: boolean;
+    guestRateLimit?: { windowMs: number; limit: number };
+  } = {},
+) {
   const fake = createFakeAuthRepository(
     options.users ?? [
       makeUser('owner'),
@@ -81,10 +89,21 @@ export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: 
     publisher,
     currency: testRestaurantConfig.currency,
   });
+  const tables = createFakeTablesRepository(
+    seedFakeTables(new Map([...fake.users.values()].map((user) => [user.id, user.name]))),
+  );
+  let qrCounter = 0;
+  const tablesService = createTablesService({
+    repository: tables.repository,
+    staff: authService,
+    generateQrToken: () => `rotated-qr-token-${String(++qrCounter).padStart(8, '0')}`,
+  });
   const app = createApp({
     restaurantConfig: testRestaurantConfig,
     authService,
     menuService,
+    tablesService,
+    guestRateLimit: options.guestRateLimit,
     checkDatabase: async () => {
       if (options.databaseUp === false) throw new Error('db down');
     },
@@ -93,5 +112,12 @@ export function createTestApp(options: { users?: AuthUserRecord[]; databaseUp?: 
     cookieSecure: false,
     trustProxy: 0,
   });
-  return { app, authService, users: fake.users, menuState: menu.state, publisher };
+  return {
+    app,
+    authService,
+    users: fake.users,
+    menuState: menu.state,
+    tablesState: tables.state,
+    publisher,
+  };
 }

@@ -14,17 +14,22 @@ import type { AuthService } from '@/modules/auth/auth.service';
 import { createHealthRouter } from '@/modules/health/health.router';
 import { createMenuRouter } from '@/modules/menu/menu.router';
 import type { MenuService } from '@/modules/menu/menu.service';
+import { createTablesRouter } from '@/modules/tables/tables.router';
+import type { TablesRouterOptions } from '@/modules/tables/tables.router';
+import type { TablesService } from '@/modules/tables/tables.service';
 
 export interface AppDependencies {
   restaurantConfig: RestaurantConfig;
   authService: AuthService;
   menuService: MenuService;
+  tablesService: TablesService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
   cookieSecure: boolean;
   trustProxy: number;
   loginRateLimit?: AuthRouterOptions['loginRateLimit'];
+  guestRateLimit?: TablesRouterOptions['guestRateLimit'];
 }
 
 export const API_PREFIX = '/api/v1';
@@ -61,6 +66,16 @@ export function createApp(deps: AppDependencies): Express {
   app.use(
     `${API_PREFIX}/menu`,
     createMenuRouter({ menuService: deps.menuService, authService: deps.authService }),
+  );
+
+  app.use(
+    `${API_PREFIX}/tables`,
+    createTablesRouter({
+      tablesService: deps.tablesService,
+      authService: deps.authService,
+      cookieSecure: deps.cookieSecure,
+      guestRateLimit: deps.guestRateLimit,
+    }),
   );
 
   app.use(notFoundHandler);

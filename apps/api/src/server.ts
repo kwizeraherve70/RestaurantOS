@@ -10,6 +10,8 @@ import { createAuthRepository } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuRepository } from '@/modules/menu/menu.repository';
 import { createMenuService } from '@/modules/menu/menu.service';
+import { createTablesRepository } from '@/modules/tables/tables.repository';
+import { createTablesService } from '@/modules/tables/tables.service';
 import { noopPublisher } from '@/realtime/publisher';
 
 async function main(): Promise<void> {
@@ -33,10 +35,16 @@ async function main(): Promise<void> {
     currency: restaurantConfig.currency,
   });
 
+  const tablesService = createTablesService({
+    repository: createTablesRepository(prisma),
+    staff: authService,
+  });
+
   const app = createApp({
     restaurantConfig,
     authService,
     menuService,
+    tablesService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },

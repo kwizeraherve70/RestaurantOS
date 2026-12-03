@@ -8,14 +8,14 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Build the Phase 1 backend slices (menu ✅ → tables/QR → orders → kitchen/service), then the realtime server, then the screens.
+- Build the Phase 1 backend slices (menu ✅ → tables/QR ✅ → orders → kitchen/service), then the realtime server, then the screens.
 
 ## Roadmap
 
 | Phase | Work | Status | Needs decided / from restaurant |
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
-| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | In progress — menu API done | — |
+| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | In progress — menu + tables APIs done | — |
 | 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | — | LLM provider |
 | 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
@@ -31,6 +31,9 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - 2026-12-03 — **Phase 1 · menu module (API).** `packages/shared/src/schemas/menu.ts` (DTOs, inputs, availability payload); `apps/api/src/modules/menu/` (repository, service, router); `RealtimePublisher` interface with `noopPublisher` in `server.ts`; new error code `CONFLICT`. Public customer menu, manage view, CRUD for categories/items/modifier groups/modifiers, availability toggles for kitchen (emit `menu.availability_changed`), price changes audited.
   - Verified: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm test` (api 127, shared 16) pass. Router/service tested with an in-memory repository (RBAC for every route × role). Prisma repository checked by hand against the seeded DB: create/update/link order, clearing `description`, audit row, 409 on non-empty category, deletes.
   - Not verified: realtime delivery (no Socket.IO server yet); no automated test runs the Prisma repository against Postgres.
+- 2026-12-03 — **Phase 1 · tables module (API).** `packages/shared/src/schemas/tables.ts`; `apps/api/src/modules/tables/` (repository, service, router); guest tokens (`issueGuestToken` / `verifyGuestToken`) and `findActiveStaff` on the auth service; `requireGuestSession` middleware (`req.guest`) ready for the orders module. Staff list (no QR tokens) vs manage list, table CRUD with unique labels and active-waiter-only assignment, audited QR rotation, delete refused once a table has history, close session; public QR lookup + join session (rate-limited, 60/min/IP).
+  - Verified: typecheck, lint, build, tests (api 179) pass; RBAC for every route × role; guest/staff token separation; session cut-off on close and on deactivation. By hand on the seeded DB: 20 concurrent joins on one table → 1 open session; create/assign/rotate (audit row)/delete; kitchen user rejected as waiter; 409 deleting a table with history.
+  - Not verified: no DB-backed automated test of the row lock.
 
 ## In Progress
 
@@ -38,8 +41,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 ## Next Up
 
-- Phase 1, next unit: **tables module (API)**: tables CRUD, zones, waiter assignment, QR token rotation, `GET /tables/by-token/:qrToken` for the guest app, table session open/close.
-- Then: orders module (state machine + tests), kitchen/service modules, Socket.IO server replacing `noopPublisher`, then the admin menu screen and the customer menu screen.
+- Phase 1, next unit: **orders module (API)**: guest places an order for its session (`requireGuestSession`), price/modifier snapshots + totals from restaurant tax/service settings, the status state machine with full transition tests, staff transitions; close-session then refuses while orders are unfinished.
+- Then: kitchen/service modules (state machine + tests), kitchen/service modules, Socket.IO server replacing `noopPublisher`, then the admin menu screen and the customer menu screen.
 
 ## Open Questions
 
@@ -67,6 +70,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Guest identity:** anonymous table sessions only, or optional phone number?
 - **Public menu endpoint:** `GET /api/v1/menu` is public (no QR token) so the guest app and AI can read it. Change it to require a valid QR token if menus should not be readable without being at a table.
 - **Deleting menu items:** currently a hard delete (past orders keep snapshots). Alternative: soft-delete via `visible: false` only.
+- **Guest rate limit:** 60 requests/min per IP on the public QR endpoints. Guests on a shared restaurant Wi-Fi share one public IP; raise it if a busy pilot hits it.
+- **Closing sessions:** who closes a session in practice — waiter after payment, or automatically when every order is paid/completed? Currently manual (waiter/manager/owner).
 - **Integration tests against Postgres:** add a DB-backed test job (e.g. a throwaway database in CI) for repositories?
 
 ## Architecture Decisions
