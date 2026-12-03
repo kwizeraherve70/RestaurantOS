@@ -1,0 +1,19 @@
+{
+  "slug": "demo-bistro",
+  "name": "Demo Bistro",
+  "currency": "RWF",
+  "timezone": "Africa/Kigali",
+  "locales": { "default": "en", "enabled": ["en", "rw", "fr"] },
+  "branding": {
+    "logo": null,
+    "colors": {
+      "brand": "#B4462B",
+      "brandStrong": "#93361F",
+      "brandContrast": "#FFFFFF",
+      "accent": "#E9A23B"
+    },
+    "fonts": { "display": "Fraunces" }
+  },
+  "ordering": { "paymentMode": "PAY_AFTER" },
+  "features": { "aiAssistant": false, "onlinePayments": false }
+}

@@ -1,0 +1,61 @@
+import cookieParser from 'cookie-parser';
+import express from 'express';
+import type { Express } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+
+import type { RestaurantConfig } from '@resto/shared';
+
+import type { Logger } from '@/lib/logger';
+import { createErrorHandler, notFoundHandler } from '@/middleware/error-handler';
+import { createAuthRouter } from '@/modules/auth/auth.router';
+import type { AuthRouterOptions } from '@/modules/auth/auth.router';
+import type { AuthService } from '@/modules/auth/auth.service';
+import { createHealthRouter } from '@/modules/health/health.router';
+
+export interface AppDependencies {
+  restaurantConfig: RestaurantConfig;
+  authService: AuthService;
+  checkDatabase: () => Promise<void>;
+  logger: Logger;
+  version: string;
+  cookieSecure: boolean;
+  trustProxy: number;
+  loginRateLimit?: AuthRouterOptions['loginRateLimit'];
+}
+
+export const API_PREFIX = '/api/v1';
+
+/** Builds the Express app from injected dependencies (no I/O here, so tests can use fakes). */
+export function createApp(deps: AppDependencies): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', deps.trustProxy);
+
+  app.use(helmet());
+  app.use(pinoHttp({ logger: deps.logger }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  app.use(
+    `${API_PREFIX}/health`,
+    createHealthRouter({
+      restaurant: deps.restaurantConfig.slug,
+      version: deps.version,
+      checkDatabase: deps.checkDatabase,
+      logger: deps.logger,
+    }),
+  );
+  app.use(
+    `${API_PREFIX}/auth`,
+    createAuthRouter({
+      authService: deps.authService,
+      cookieSecure: deps.cookieSecure,
+      loginRateLimit: deps.loginRateLimit,
+    }),
+  );
+
+  app.use(notFoundHandler);
+  app.use(createErrorHandler(deps.logger));
+  return app;
+}

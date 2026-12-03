@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "title": "RestaurantOS AI",
+    "description": "Order from your table."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "rw": "Kinyarwanda",
+    "fr": "Français"
+  },
+  "actions": {
+    "signOut": "Sign out",
+    "retry": "Try again"
+  },
+  "states": {
+    "loading": "Loading…"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Can’t reach the server. Check the connection and try again."
+  },
+  "auth": {
+    "login": {
+      "title": "Staff sign in",
+      "subtitle": "Kitchen, waiters and managers",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "errors": {
+        "emailInvalid": "Enter a valid email address.",
+        "passwordRequired": "Enter your password.",
+        "invalidCredentials": "Email or password is incorrect.",
+        "rateLimited": "Too many attempts. Wait a few minutes and try again."
+      }
+    },
+    "guard": {
+      "forbiddenTitle": "No access",
+      "forbiddenBody": "Your role can’t open this screen.",
+      "goHome": "Go to my dashboard"
+    },
+    "signedInAs": "Signed in as {name}",
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "kitchen": "Kitchen",
+      "waiter": "Waiter"
+    }
+  }
+}

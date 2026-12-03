@@ -1,0 +1,437 @@
+// RestaurantOS AI — schema v1.
+// One database per restaurant instance, so models carry no restaurantId.
+// Conventions: cuid ids, createdAt/updatedAt on every model, snake_case table names,
+// money as Int in the smallest currency unit, per-locale menu text as Json ({ en, rw?, fr? }).
+// Migrations must stay backward-compatible (see context/code-standards.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────
+
+enum Role {
+  owner
+  manager
+  kitchen
+  waiter
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderSource {
+  MANUAL
+  AI
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum TableSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum AssistanceRequestType {
+  CALL_WAITER
+  BILL
+  HELP
+  AI_HANDOFF
+}
+
+enum AssistanceRequestStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum AiMessageRole {
+  SYSTEM
+  USER
+  ASSISTANT
+  TOOL
+}
+
+// ─── Restaurant & staff ───────────────────────────────────────────────────
+
+/// Single row per instance. Identity (slug, name, currency, timezone) is written from config.json at provisioning/seed;
+/// settings below are managed in the admin dashboard.
+model Restaurant {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  currency         String
+  timezone         String
+  /// Basis points (1800 = 18%).
+  taxRateBps       Int      @default(0)
+  /// Basis points.
+  serviceChargeBps Int      @default(0)
+  /// Whether menu prices already include tax.
+  pricesIncludeTax Boolean  @default(true)
+  /// Opening hours per weekday; shape defined with the restaurant module.
+  openingHours     Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("restaurants")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  role         Role
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  assignedTables     Table[]
+  handledAssistance  AssistanceRequest[]
+  auditLogs          AuditLog[]
+
+  @@map("users")
+}
+
+// ─── Tables ───────────────────────────────────────────────────────────────
+
+model Table {
+  id               String   @id @default(cuid())
+  label            String   @unique
+  zone             String?
+  seats            Int?
+  /// Random, rotatable token printed in the QR code. Never a guessable table number.
+  qrToken          String   @unique
+  active           Boolean  @default(true)
+  assignedWaiterId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  assignedWaiter     User?               @relation(fields: [assignedWaiterId], references: [id], onDelete: SetNull)
+  sessions           TableSession[]
+  orders             Order[]
+  assistanceRequests AssistanceRequest[]
+
+  @@index([assignedWaiterId])
+  @@map("tables")
+}
+
+/// Groups one party's orders between seating and payment.
+model TableSession {
+  id        String             @id @default(cuid())
+  tableId   String
+  status    TableSessionStatus @default(OPEN)
+  openedAt  DateTime           @default(now())
+  closedAt  DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  table              Table               @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  orders             Order[]
+  assistanceRequests AssistanceRequest[]
+  aiConversations    AiConversation[]
+
+  @@index([tableId, status])
+  @@map("table_sessions")
+}
+
+// ─── Menu ─────────────────────────────────────────────────────────────────
+
+model Category {
+  id        String   @id @default(cuid())
+  /// LocalizedText
+  name      Json
+  sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items MenuItem[]
+
+  @@map("categories")
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  categoryId  String
+  /// LocalizedText
+  name        Json
+  /// LocalizedText
+  description Json?
+  /// Smallest currency unit.
+  price       Int
+  imageUrl    String?
+  tags        String[] @default([])
+  allergens   String[] @default([])
+  available   Boolean  @default(true)
+  visible     Boolean  @default(true)
+  prepStation String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category       Category                @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  modifierGroups MenuItemModifierGroup[]
+  orderItems     OrderItem[]
+
+  @@index([categoryId, sortOrder])
+  @@map("menu_items")
+}
+
+/// Reusable option group, e.g. "Size" or "Cooking level".
+model ModifierGroup {
+  id        String   @id @default(cuid())
+  /// LocalizedText
+  name      Json
+  minSelect Int      @default(0)
+  maxSelect Int      @default(1)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  modifiers Modifier[]
+  menuItems MenuItemModifierGroup[]
+
+  @@map("modifier_groups")
+}
+
+model Modifier {
+  id         String   @id @default(cuid())
+  groupId    String
+  /// LocalizedText
+  name       Json
+  /// Smallest currency unit; may be 0 or negative.
+  priceDelta Int      @default(0)
+  available  Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  group ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, sortOrder])
+  @@map("modifiers")
+}
+
+model MenuItemModifierGroup {
+  id              String   @id @default(cuid())
+  menuItemId      String
+  modifierGroupId String
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  menuItem      MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  modifierGroup ModifierGroup @relation(fields: [modifierGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, modifierGroupId])
+  @@map("menu_item_modifier_groups")
+}
+
+// ─── Orders & payments ────────────────────────────────────────────────────
+
+model Order {
+  id                  String      @id @default(cuid())
+  /// Short human-readable number shown on kitchen tickets.
+  number              Int         @unique @default(autoincrement())
+  tableId             String
+  tableSessionId      String?
+  /// Changed only through the API orders service state machine.
+  status              OrderStatus
+  source              OrderSource @default(MANUAL)
+  currency            String
+  subtotal            Int
+  taxAmount           Int         @default(0)
+  serviceChargeAmount Int         @default(0)
+  total               Int
+  notes               String?
+  placedAt            DateTime?
+  acceptedAt          DateTime?
+  preparingAt         DateTime?
+  readyAt             DateTime?
+  servedAt            DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  cancelReason        String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  table          Table           @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  tableSession   TableSession?   @relation(fields: [tableSessionId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  payments       Payment[]
+  aiConversation AiConversation?
+
+  @@index([status, createdAt])
+  @@index([tableSessionId])
+  @@map("orders")
+}
+
+/// Stores snapshots so later menu edits never change past orders.
+model OrderItem {
+  id                String          @id @default(cuid())
+  orderId           String
+  menuItemId        String?
+  /// LocalizedText snapshot of the item name at order time.
+  nameSnapshot      Json
+  unitPrice         Int
+  quantity          Int
+  /// Array of { groupName, name, priceDelta } at order time.
+  modifiersSnapshot Json            @default("[]")
+  lineTotal         Int
+  prepStation       String?
+  notes             String?
+  status            OrderItemStatus @default(PENDING)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  order    Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+/// No card data is ever stored. Webhooks are idempotent by providerRef.
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  /// e.g. "cash", "pay_at_table", or a gateway adapter id.
+  provider    String
+  providerRef String?       @unique
+  amount      Int
+  currency    String
+  status      PaymentStatus @default(PENDING)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+// ─── Service ──────────────────────────────────────────────────────────────
+
+model AssistanceRequest {
+  id             String                  @id @default(cuid())
+  tableId        String
+  tableSessionId String?
+  type           AssistanceRequestType
+  status         AssistanceRequestStatus @default(OPEN)
+  note           String?
+  handledById    String?
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  table        Table         @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  tableSession TableSession? @relation(fields: [tableSessionId], references: [id], onDelete: SetNull)
+  handledBy    User?         @relation(fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("assistance_requests")
+}
+
+// ─── AI ───────────────────────────────────────────────────────────────────
+
+model AiConversation {
+  id             String   @id @default(cuid())
+  tableSessionId String?
+  orderId        String?  @unique
+  locale         String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tableSession TableSession? @relation(fields: [tableSessionId], references: [id], onDelete: SetNull)
+  order        Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  messages     AiMessage[]
+
+  @@index([tableSessionId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String        @id @default(cuid())
+  conversationId String
+  role           AiMessageRole
+  content        String
+  toolName       String?
+  toolPayload    Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+/// Single row per instance, managed from the admin AI screen.
+model AiConfig {
+  id              String   @id @default(cuid())
+  enabled         Boolean  @default(false)
+  persona         String?
+  tone            String?
+  languages       String[] @default(["en"])
+  /// Shape defined with the AI module (Phase 2).
+  upsellRules     Json?
+  featuredItemIds String[] @default([])
+  forbiddenTopics String[] @default([])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("ai_configs")
+}
+
+// ─── Audit ────────────────────────────────────────────────────────────────
+
+/// Price changes, refunds and cancellations.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

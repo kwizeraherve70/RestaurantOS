@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "title": "RestaurantOS AI",
+    "description": "Tumiza uri ku meza yawe."
+  },
+  "language": {
+    "label": "Ururimi",
+    "en": "English",
+    "rw": "Kinyarwanda",
+    "fr": "Français"
+  },
+  "actions": {
+    "signOut": "Sohoka",
+    "retry": "Ongera ugerageze"
+  },
+  "states": {
+    "loading": "Tegereza…"
+  },
+  "errors": {
+    "generic": "Hari ikitagenze neza. Ongera ugerageze.",
+    "network": "Ntibishoboka kugera kuri seriveri. Reba interineti wongere ugerageze."
+  },
+  "auth": {
+    "login": {
+      "title": "Kwinjira kw’abakozi",
+      "subtitle": "Igikoni, abaseriveri n’abayobozi",
+      "email": "Imeri",
+      "password": "Ijambo ry’ibanga",
+      "submit": "Injira",
+      "submitting": "Kwinjira…",
+      "errors": {
+        "emailInvalid": "Andika imeri yemewe.",
+        "passwordRequired": "Andika ijambo ry’ibanga.",
+        "invalidCredentials": "Imeri cyangwa ijambo ry’ibanga si byo.",
+        "rateLimited": "Wagerageje inshuro nyinshi. Tegereza iminota mike wongere ugerageze."
+      }
+    },
+    "guard": {
+      "forbiddenTitle": "Nta burenganzira",
+      "forbiddenBody": "Uruhare rwawe ntirwemerewe gufungura iyi paji.",
+      "goHome": "Subira ku kibaho cyanjye"
+    },
+    "signedInAs": "Winjiye nka {name}",
+    "roles": {
+      "owner": "Nyiri resitora",
+      "manager": "Umuyobozi",
+      "kitchen": "Igikoni",
+      "waiter": "Umuseriveri"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+# Local demo instance (Demo Bistro). One stack like this runs per restaurant.
+#   pnpm infra:up          → postgres + redis only, for `pnpm dev`
+#   docker compose up -d   → full stack on http://localhost:8080
+name: resto-demo-bistro
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://resto:resto@postgres:5432/resto?schema=public
+  REDIS_URL: redis://redis:6379
+  QUEUE_PREFIX: resto:demo-bistro
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: resto
+      POSTGRES_PASSWORD: resto
+      POSTGRES_DB: resto
+    ports:
+      - '127.0.0.1:5442:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U resto -d resto']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6390:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: api
+    environment:
+      <<: *app-env
+      API_PORT: '4000'
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      COOKIE_SECURE: 'false'
+      TRUST_PROXY: '1'
+      RESTAURANT_CONFIG_PATH: /app/packages/db/seed/demo-bistro/config.json
+      SEED_DEMO: 'true'
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:?set SEED_STAFF_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4000/api/v1/health/ready']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: worker
+    environment: *app-env
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: web
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '127.0.0.1:8080:80'
+    volumes:
+      - ./infra/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web
+      - api
+
+volumes:
+  postgres-data:
+  redis-data:

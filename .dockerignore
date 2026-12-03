@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+**/src/generated
+.git
+.env
+.env.*
+restaurants
+context
+plan.md
+graphify-out

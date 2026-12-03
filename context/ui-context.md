@@ -1,0 +1,91 @@
+# UI Context
+
+## Design source
+
+**No design file yet — base theme proposed below, awaiting approval.** Every restaurant instance overrides the brand tokens (logo, primary, accent, heading font) from `restaurants/<slug>/config.json`; layouts stay the same across restaurants.
+
+Two visual modes share one token set:
+
+| Surface | Device | Mood |
+| --- | --- | --- |
+| Customer menu | Guest phone (375–430 px) | Warm, appetising, photo-led, restaurant-branded |
+| Kitchen | Wall tablet/screen (1024–1920 px), landscape | High-contrast, large type, readable from 2 m |
+| Waiter | Staff phone (PWA) | Compact, big tap targets, one-handed |
+| Admin | Laptop (1280 px+) and tablet | Calm, dense tables and forms |
+
+**Content rule:** restaurant facts (menu, prices, hours) come from the instance's data; never mock-looking real data in production.
+
+## Theme
+
+Neutral warm base so any restaurant brand sits on top. All tokens are CSS variables in `apps/web/src/styles/globals.css` (`@theme`); brand tokens are overwritten at runtime from the restaurant config.
+
+| Role | Token | Default hex |
+| --- | --- | --- |
+| **Brand primary** — buttons, active states (overridable) | `brand` | `#B4462B` |
+| Brand primary hover | `brand-strong` | `#93361F` |
+| Brand on-primary text | `brand-contrast` | `#FFFFFF` |
+| **Accent** — badges, highlights (overridable) | `accent` | `#E9A23B` |
+| Page background | `surface` | `#FBF8F4` |
+| Card background | `surface-raised` | `#FFFFFF` |
+| Borders | `line` | `#E7E0D8` |
+| Body text | `ink` | `#1F1A17` |
+| Muted text | `ink-muted` | `#6B625B` |
+| Success / ready | `status-ready` | `#1F8A4C` |
+| Preparing | `status-preparing` | `#C27C0E` |
+| New / attention | `status-new` | `#2563EB` |
+| Error / late | `danger` | `#C62828` |
+| Kitchen dark background | `kds-bg` | `#111418` |
+
+Brand overrides are checked at provisioning: `brand` vs `brand-contrast` must reach 4.5:1, otherwise the script fails.
+
+## Typography
+
+| Role | Font | Token |
+| --- | --- | --- |
+| Headings (overridable) | Fraunces | `font-display` |
+| Body, UI, numbers | Inter (tabular numbers for prices/timers) | `font-sans` |
+
+- Customer h1 (restaurant name): 600, 24–28 px. Item names 600, 16–17 px. Prices `tabular-nums`.
+- Kitchen ticket order number 700, 32 px; item lines 20 px minimum.
+- Admin page h1 600, 24 px; table text 14 px.
+
+## Radius, borders, shadow
+
+- Buttons and inputs `rounded-lg`; chips/badges `rounded-full`.
+- Cards `rounded-2xl` with `border-line`, no heavy shadows; bottom sheets `rounded-t-3xl`.
+
+## Layout
+
+- Customer: single column, sticky category bar, sticky bottom cart/AI bar, bottom sheets for item detail and chat.
+- Kitchen: horizontal columns by status (New · Preparing · Ready), tickets sorted by age.
+- Waiter: tabs — Tables · Requests · Orders; badge counts.
+- Admin: left sidebar (collapses below `lg`), content max `max-w-6xl`, gutters `px-4 lg:px-8`.
+
+## Components
+
+- **Button** — variants `primary`, `secondary`, `ghost`, `danger`; sizes `sm / md / lg / xl` (`xl` for kitchen).
+- **Badge / StatusBadge** — one tone per order status token.
+- **Card**, **BottomSheet**, **Dialog** (native `<dialog>`), **Tabs**, **Toast**, **Input / Select / Textarea / Switch**, **DataTable**, **EmptyState**, **Skeleton**.
+- Shared composites: `MenuItemCard`, `ModifierPicker`, `CartBar`, `ChatPanel`, `OrderTicket`, `OrderTimeline`, `TableTile`, `AssistanceRequestCard`, `QrCodeCard`, `StatCard`, `LanguageSwitcher`, `ConnectionIndicator`.
+
+## Forms
+
+- Labels above fields, required marked with `*`; errors in `danger` below field, focus moves to the first invalid field.
+- All validation uses the shared zod schemas.
+
+## Media
+
+- Menu photos uploaded per restaurant; missing photo → neutral placeholder tile with the item initial.
+- Images served resized (WebP) and lazy-loaded.
+
+## Realtime & offline feedback
+
+- `ConnectionIndicator` shows online / reconnecting / offline in staff dashboards.
+- New kitchen orders and ready notifications play a sound and flash; waiters also get vibration where supported.
+
+## Accessibility
+
+- Visible focus ring (`ring-2 ring-brand ring-offset-2`) on all surfaces.
+- Minimum tap target 44 px (56 px on kitchen screens).
+- Status is never shown by colour alone — always label + colour.
+- Chat responses are announced in an `aria-live="polite"` region.

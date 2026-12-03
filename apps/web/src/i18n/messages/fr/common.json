@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "title": "RestaurantOS AI",
+    "description": "Commandez depuis votre table."
+  },
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "rw": "Kinyarwanda",
+    "fr": "Français"
+  },
+  "actions": {
+    "signOut": "Se déconnecter",
+    "retry": "Réessayer"
+  },
+  "states": {
+    "loading": "Chargement…"
+  },
+  "errors": {
+    "generic": "Une erreur s’est produite. Veuillez réessayer.",
+    "network": "Impossible de joindre le serveur. Vérifiez la connexion et réessayez."
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion du personnel",
+      "subtitle": "Cuisine, serveurs et responsables",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion…",
+      "errors": {
+        "emailInvalid": "Saisissez une adresse e-mail valide.",
+        "passwordRequired": "Saisissez votre mot de passe.",
+        "invalidCredentials": "E-mail ou mot de passe incorrect.",
+        "rateLimited": "Trop de tentatives. Patientez quelques minutes puis réessayez."
+      }
+    },
+    "guard": {
+      "forbiddenTitle": "Accès refusé",
+      "forbiddenBody": "Votre rôle ne permet pas d’ouvrir cet écran.",
+      "goHome": "Aller à mon tableau de bord"
+    },
+    "signedInAs": "Connecté en tant que {name}",
+    "roles": {
+      "owner": "Propriétaire",
+      "manager": "Responsable",
+      "kitchen": "Cuisine",
+      "waiter": "Serveur"
+    }
+  }
+}

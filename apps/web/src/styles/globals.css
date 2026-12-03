@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+/*
+ * Theme tokens — keep in sync with context/ui-context.md.
+ * Brand tokens (brand, brand-strong, brand-contrast, accent, font-display) are overridden per
+ * restaurant at runtime by setting the matching CSS variables on <html>.
+ * The default Tailwind palette is removed so only these tokens can be used.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-brand: #b4462b;
+  --color-brand-strong: #93361f;
+  --color-brand-contrast: #ffffff;
+  --color-accent: #e9a23b;
+
+  --color-surface: #fbf8f4;
+  --color-surface-raised: #ffffff;
+  --color-line: #e7e0d8;
+  --color-ink: #1f1a17;
+  --color-ink-muted: #6b625b;
+
+  --color-status-ready: #1f8a4c;
+  --color-status-preparing: #c27c0e;
+  --color-status-new: #2563eb;
+  --color-danger: #c62828;
+
+  --color-kds-bg: #111418;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
