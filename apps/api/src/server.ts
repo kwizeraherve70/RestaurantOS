@@ -10,6 +10,10 @@ import { createAuthRepository } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuRepository } from '@/modules/menu/menu.repository';
 import { createMenuService } from '@/modules/menu/menu.service';
+import { createOrdersRepository } from '@/modules/orders/orders.repository';
+import { createOrdersService } from '@/modules/orders/orders.service';
+import { createRestaurantRepository } from '@/modules/restaurant/restaurant.repository';
+import { createRestaurantService } from '@/modules/restaurant/restaurant.service';
 import { createTablesRepository } from '@/modules/tables/tables.repository';
 import { createTablesService } from '@/modules/tables/tables.service';
 import { noopPublisher } from '@/realtime/publisher';
@@ -35,9 +39,20 @@ async function main(): Promise<void> {
     currency: restaurantConfig.currency,
   });
 
+  const restaurantService = createRestaurantService(createRestaurantRepository(prisma));
+  const ordersService = createOrdersService({
+    repository: createOrdersRepository(prisma),
+    menu: menuService,
+    pricing: restaurantService,
+    publisher,
+    currency: restaurantConfig.currency,
+    paymentMode: restaurantConfig.ordering.paymentMode,
+    onlinePayments: restaurantConfig.features.onlinePayments,
+  });
   const tablesService = createTablesService({
     repository: createTablesRepository(prisma),
     staff: authService,
+    orders: ordersService,
   });
 
   const app = createApp({
@@ -45,6 +60,7 @@ async function main(): Promise<void> {
     authService,
     menuService,
     tablesService,
+    ordersService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },

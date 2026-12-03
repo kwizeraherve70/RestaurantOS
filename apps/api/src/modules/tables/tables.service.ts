@@ -21,9 +21,15 @@ export interface StaffLookup {
   findActiveStaff(id: string): Promise<StaffUser | null>;
 }
 
+/** The slice of the orders service this module needs. */
+export interface UnfinishedOrdersCheck {
+  countUnfinishedForSession(tableSessionId: string): Promise<number>;
+}
+
 export interface TablesServiceOptions {
   repository: TablesRepository;
   staff: StaffLookup;
+  orders: UnfinishedOrdersCheck;
   /** Injected for tests; defaults to 18 random bytes as base64url (24 characters). */
   generateQrToken?: () => string;
   now?: () => Date;
@@ -78,7 +84,7 @@ function toGuestSession(table: TableRecord, session: TableSessionRecord): GuestS
 const defaultQrToken = () => randomBytes(18).toString('base64url');
 
 export function createTablesService(options: TablesServiceOptions): TablesService {
-  const { repository, staff } = options;
+  const { repository, staff, orders } = options;
   const generateQrToken = options.generateQrToken ?? defaultQrToken;
   const now = options.now ?? (() => new Date());
 
@@ -162,7 +168,17 @@ export function createTablesService(options: TablesServiceOptions): TablesServic
 
     async closeSession(tableId) {
       const table = await requireTable(tableId);
-      // TODO(orders unit): refuse while the session has unpaid or unfinished orders.
+      if (table.openSession) {
+        const unfinished = await orders.countUnfinishedForSession(table.openSession.id);
+        if (unfinished > 0) {
+          throw new AppError(
+            API_ERROR_CODES.conflict,
+            409,
+            `This table still has ${unfinished} unfinished order(s). Complete or cancel them first.`,
+            { unfinishedOrders: unfinished },
+          );
+        }
+      }
       const closed = table.openSession
         ? await repository.closeSession(table.openSession.id, now())
         : false;

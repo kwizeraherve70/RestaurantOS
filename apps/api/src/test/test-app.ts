@@ -1,16 +1,18 @@
 import bcrypt from 'bcryptjs';
 import { pino } from 'pino';
 
-import type { RestaurantConfig, Role } from '@resto/shared';
+import type { PaymentMode, PricingSettings, RestaurantConfig, Role } from '@resto/shared';
 
 import { createApp } from '@/app';
 import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuService } from '@/modules/menu/menu.service';
+import { createOrdersService } from '@/modules/orders/orders.service';
 import { createTablesService } from '@/modules/tables/tables.service';
 import { createRecordingPublisher } from '@/realtime/publisher';
 
 import { createFakeMenuRepository } from './fake-menu-repository';
+import { createFakeOrdersRepository } from './fake-orders-repository';
 import { createFakeTablesRepository, seedFakeTables } from './fake-tables-repository';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -66,6 +68,10 @@ export function createTestApp(
     users?: AuthUserRecord[];
     databaseUp?: boolean;
     guestRateLimit?: { windowMs: number; limit: number };
+    placeOrderRateLimit?: { windowMs: number; limit: number };
+    pricing?: PricingSettings;
+    paymentMode?: PaymentMode;
+    onlinePayments?: boolean;
   } = {},
 ) {
   const fake = createFakeAuthRepository(
@@ -92,10 +98,28 @@ export function createTestApp(
   const tables = createFakeTablesRepository(
     seedFakeTables(new Map([...fake.users.values()].map((user) => [user.id, user.name]))),
   );
+  const orders = createFakeOrdersRepository((tableId) => {
+    const table = tables.state.tables.get(tableId);
+    return { label: table?.label ?? '?', assignedWaiterId: table?.assignedWaiterId ?? null };
+  });
+  const ordersService = createOrdersService({
+    repository: orders.repository,
+    menu: menuService,
+    pricing: {
+      getPricingSettings: async () =>
+        options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true },
+    },
+    publisher,
+    currency: testRestaurantConfig.currency,
+    paymentMode: options.paymentMode ?? 'PAY_AFTER',
+    onlinePayments: options.onlinePayments ?? false,
+    now: () => new Date('2026-12-03T12:30:00Z'),
+  });
   let qrCounter = 0;
   const tablesService = createTablesService({
     repository: tables.repository,
     staff: authService,
+    orders: ordersService,
     generateQrToken: () => `rotated-qr-token-${String(++qrCounter).padStart(8, '0')}`,
   });
   const app = createApp({
@@ -103,7 +127,9 @@ export function createTestApp(
     authService,
     menuService,
     tablesService,
+    ordersService,
     guestRateLimit: options.guestRateLimit,
+    placeOrderRateLimit: options.placeOrderRateLimit,
     checkDatabase: async () => {
       if (options.databaseUp === false) throw new Error('db down');
     },
@@ -118,6 +144,7 @@ export function createTestApp(
     users: fake.users,
     menuState: menu.state,
     tablesState: tables.state,
+    ordersState: orders.state,
     publisher,
   };
 }

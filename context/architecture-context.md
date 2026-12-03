@@ -92,6 +92,22 @@ Restaurant · User(role) · Table(qrToken, zone, assignedWaiterId) · TableSessi
 
 **Order status:** `PENDING_PAYMENT → PLACED → ACCEPTED → PREPARING → READY → SERVED → COMPLETED`, plus `CANCELLED`. Pay-first vs pay-after is per-restaurant config. Transitions are enforced in `orders` service only.
 
+Who may make each transition (`apps/api/src/modules/orders/order-state-machine.ts`, tested as a full matrix):
+
+| From → To | Allowed |
+| --- | --- |
+| `PENDING_PAYMENT → PLACED` | system (payments) only |
+| `PLACED → ACCEPTED → PREPARING → READY` | kitchen, manager, owner |
+| `READY → SERVED → COMPLETED` | waiter, manager, owner |
+| `PENDING_PAYMENT → CANCELLED` | guest, system, manager, owner |
+| `PLACED → CANCELLED` | guest, kitchen, manager, owner |
+| `ACCEPTED → CANCELLED` | kitchen, manager, owner |
+| `PREPARING / READY / SERVED → CANCELLED` | manager, owner |
+
+No step may be skipped; `COMPLETED` and `CANCELLED` are final. Staff must give a reason to cancel; every cancellation writes `order.cancelled` to `AuditLog`. Transitions are compare-and-set on the current status, so of two simultaneous identical updates one gets 409. Order lines follow the order (`PREPARING`/`READY`/`SERVED`/`CANCELLED`) until the kitchen module adds per-line control.
+
+New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode` is `PAY_FIRST` **and** `features.onlinePayments` is on (without a gateway, pay-first falls back to paying at the table). Prices, names and chosen options are snapshotted on `OrderItem`; totals come from `calculateOrderTotals` in `packages/shared/src/pricing.ts` (service charge and tax both on the subtotal, half-up rounding to whole units, tax-inclusive prices report but do not add tax), using the `Restaurant` row's `taxRateBps`, `serviceChargeBps`, `pricesIncludeTax`.
+
 ## Routing Model
 
 | Path | Screen | Auth |
@@ -124,6 +140,15 @@ API is served under `/api/v1/*`; sockets under `/socket.io`.
 | `GET /tables/by-token/:qrToken` — guest table lookup, no side effects; unknown and inactive tables both 404 | public, rate-limited |
 | `POST /tables/by-token/:qrToken/session` — join the table's open session or open one; sets the `resto_guest` cookie | public, rate-limited |
 | `GET /tables/guest/session` — current guest table + session | guest cookie |
+
+| `POST /orders/guest` — place an order for the guest's session; body `{ items: [{ menuItemId, quantity, modifierIds, notes? }], notes?, clientRequestId? }`; client prices are ignored; 201 new / 200 replay of the same `clientRequestId`; `ITEM_UNAVAILABLE` (409, details name the item/option) when sold out or off the menu | guest cookie, rate-limited 30/min/IP |
+| `GET /orders/guest`, `GET /orders/guest/:id`, `POST /orders/guest/:id/cancel` — own session only; others' orders 404 | guest cookie |
+| `GET /orders` — `?status=A,B&tableId&tableSessionId&includeFinished&limit` (default: unfinished, oldest first) | kitchen, waiter, manager, owner |
+| `GET /orders/:id`, `POST /orders/:id/status` `{ status, reason? }` — role rules from the state machine | kitchen, waiter, manager, owner |
+
+`POST /tables/:id/close-session` returns 409 (`details.unfinishedOrders`) while the session has orders that are not `COMPLETED` or `CANCELLED`.
+
+Order events: `order.created` (full order) → `admin` + `table:{sessionId}` on creation, and → `kitchen` + the waiter room once the order is `PLACED`; `order.status_changed` → `kitchen`, `admin`, waiter room, `table:{sessionId}`; `order.ready` → waiter room. The waiter room is `waiter:{assignedWaiterId}`, or `waiters` when the table has no assigned waiter.
 
 Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog` row in the same transaction. Request/response shapes live in `packages/shared/src/schemas/menu.ts`.
 

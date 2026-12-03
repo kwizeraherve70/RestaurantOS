@@ -19,6 +19,8 @@ export const API_ERROR_CODES = {
   forbidden: 'FORBIDDEN',
   notFound: 'NOT_FOUND',
   conflict: 'CONFLICT',
+  /** An item or option in the order is sold out or no longer on the menu; details name it. */
+  itemUnavailable: 'ITEM_UNAVAILABLE',
   rateLimited: 'RATE_LIMITED',
   internal: 'INTERNAL_ERROR',
 } as const;

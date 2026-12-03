@@ -14,6 +14,9 @@ import type { AuthService } from '@/modules/auth/auth.service';
 import { createHealthRouter } from '@/modules/health/health.router';
 import { createMenuRouter } from '@/modules/menu/menu.router';
 import type { MenuService } from '@/modules/menu/menu.service';
+import { createOrdersRouter } from '@/modules/orders/orders.router';
+import type { OrdersRouterOptions } from '@/modules/orders/orders.router';
+import type { OrdersService } from '@/modules/orders/orders.service';
 import { createTablesRouter } from '@/modules/tables/tables.router';
 import type { TablesRouterOptions } from '@/modules/tables/tables.router';
 import type { TablesService } from '@/modules/tables/tables.service';
@@ -23,6 +26,7 @@ export interface AppDependencies {
   authService: AuthService;
   menuService: MenuService;
   tablesService: TablesService;
+  ordersService: OrdersService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
@@ -30,6 +34,7 @@ export interface AppDependencies {
   trustProxy: number;
   loginRateLimit?: AuthRouterOptions['loginRateLimit'];
   guestRateLimit?: TablesRouterOptions['guestRateLimit'];
+  placeOrderRateLimit?: OrdersRouterOptions['placeOrderRateLimit'];
 }
 
 export const API_PREFIX = '/api/v1';
@@ -75,6 +80,16 @@ export function createApp(deps: AppDependencies): Express {
       authService: deps.authService,
       cookieSecure: deps.cookieSecure,
       guestRateLimit: deps.guestRateLimit,
+    }),
+  );
+
+  app.use(
+    `${API_PREFIX}/orders`,
+    createOrdersRouter({
+      ordersService: deps.ordersService,
+      authService: deps.authService,
+      tablesService: deps.tablesService,
+      placeOrderRateLimit: deps.placeOrderRateLimit,
     }),
   );
 
