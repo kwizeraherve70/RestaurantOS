@@ -12,10 +12,18 @@ export interface RestaurantService {
   getPublicInfo(): Promise<PublicRestaurant>;
 }
 
+export interface RestaurantServiceOptions {
+  /** Effective online payments: the feature is on and a gateway is configured. */
+  onlinePayments?: boolean;
+}
+
 export function createRestaurantService(
   repository: RestaurantRepository,
   config: RestaurantConfig,
+  options: RestaurantServiceOptions = {},
 ): RestaurantService {
+  const onlinePayments = options.onlinePayments ?? config.features.onlinePayments;
+
   async function getPricingSettings(): Promise<PricingSettings> {
     const settings = await repository.findPricingSettings();
     // A missing row means provisioning did not run; fail loudly instead of pricing at 0% tax.
@@ -32,9 +40,8 @@ export function createRestaurantService(
         timezone: config.timezone,
         locales: { default: config.locales.default, enabled: config.locales.enabled },
         paymentMode:
-          config.ordering.paymentMode === 'PAY_FIRST' && config.features.onlinePayments
-            ? 'PAY_FIRST'
-            : 'PAY_AFTER',
+          config.ordering.paymentMode === 'PAY_FIRST' && onlinePayments ? 'PAY_FIRST' : 'PAY_AFTER',
+        onlinePayments,
         pricing: await getPricingSettings(),
       };
     },

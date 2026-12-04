@@ -60,6 +60,14 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
       ANTHROPIC_EFFORT: ${ANTHROPIC_EFFORT:-low}
+      # Online payments via Dodo Payments (optional; empty = pay at the table only)
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:8080}
+      DODO_PAYMENTS_API_KEY: ${DODO_PAYMENTS_API_KEY:-}
+      DODO_PAYMENTS_WEBHOOK_KEY: ${DODO_PAYMENTS_WEBHOOK_KEY:-}
+      DODO_PAYMENTS_ENVIRONMENT: ${DODO_PAYMENTS_ENVIRONMENT:-test_mode}
+      DODO_PRODUCT_ID: ${DODO_PRODUCT_ID:-}
+      DODO_CHARGE_CURRENCY: ${DODO_CHARGE_CURRENCY:-USD}
+      DODO_EXCHANGE_RATE: ${DODO_EXCHANGE_RATE:-}
     depends_on:
       postgres:
         condition: service_healthy

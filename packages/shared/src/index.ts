@@ -14,6 +14,7 @@ export * from './schemas/health';
 export * from './schemas/localized-text';
 export * from './schemas/menu';
 export * from './schemas/orders';
+export * from './schemas/payments';
 export * from './schemas/restaurant';
 export * from './schemas/restaurant-config';
 export * from './schemas/service';

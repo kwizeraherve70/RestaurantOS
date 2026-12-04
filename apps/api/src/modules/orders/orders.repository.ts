@@ -121,6 +121,7 @@ function toStored(row: OrderRow): StoredOrder {
       taxAmount: row.taxAmount,
       serviceChargeAmount: row.serviceChargeAmount,
       total: row.total,
+      amountPaid: row.amountPaid,
       notes: row.notes,
       items: row.items.map((item) => ({
         id: item.id,

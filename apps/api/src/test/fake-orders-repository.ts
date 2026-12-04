@@ -49,6 +49,7 @@ export function createFakeOrdersRepository(
         taxAmount: data.taxAmount,
         serviceChargeAmount: data.serviceChargeAmount,
         total: data.total,
+        amountPaid: 0,
         notes: data.notes,
         clientRequestId: data.clientRequestId,
         items: items.map((item) => ({

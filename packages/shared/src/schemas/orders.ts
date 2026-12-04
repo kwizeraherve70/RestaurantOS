@@ -85,6 +85,8 @@ export const orderSchema = z.object({
   taxAmount: z.number().int(),
   serviceChargeAmount: z.number().int(),
   total: z.number().int(),
+  /** Sum of succeeded payments; the order is settled once this reaches `total`. */
+  amountPaid: z.number().int(),
   notes: z.string().nullable(),
   items: z.array(orderItemSchema),
   createdAt: isoDate,

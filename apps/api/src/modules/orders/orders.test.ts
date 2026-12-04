@@ -235,7 +235,11 @@ describe('placing an order (guest)', () => {
   });
 
   it('waits for payment in pay-first mode, hidden from the kitchen', async () => {
-    const payFirst = createTestApp({ paymentMode: 'PAY_FIRST', onlinePayments: true });
+    const payFirst = createTestApp({
+      paymentMode: 'PAY_FIRST',
+      onlinePayments: true,
+      paymentGateway: true,
+    });
     const response = await placeOrder(payFirst, await seatGuest(payFirst));
     expect(response.body).toMatchObject({ status: 'PENDING_PAYMENT', placedAt: null });
     expect(payFirst.publisher.events.map((event) => event.rooms)).toEqual([

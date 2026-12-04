@@ -18,6 +18,8 @@ export const publicRestaurantSchema = z.object({
   locales: z.object({ default: z.enum(LOCALES), enabled: z.array(z.enum(LOCALES)) }),
   /** Effective mode: pay-first only applies when online payments are switched on. */
   paymentMode: z.enum(PAYMENT_MODES),
+  /** Guests can pay online (feature on and a gateway configured). */
+  onlinePayments: z.boolean(),
   pricing: pricingSettingsSchema,
 });
 

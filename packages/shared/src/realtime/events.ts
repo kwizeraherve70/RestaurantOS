@@ -7,6 +7,7 @@ export const REALTIME_EVENTS = {
   assistanceAcknowledged: 'assistance.acknowledged',
   assistanceResolved: 'assistance.resolved',
   menuAvailabilityChanged: 'menu.availability_changed',
+  paymentUpdated: 'payment.updated',
 } as const;
 
 export type RealtimeEvent = (typeof REALTIME_EVENTS)[keyof typeof REALTIME_EVENTS];

@@ -31,6 +31,24 @@ const envSchema = z.object({
   ANTHROPIC_EFFORT: z.enum(['low', 'medium', 'high']).default('low'),
   /** Per-attempt timeout, so a stuck primary still leaves time for the backup. */
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(15_000),
+
+  /** Origin guests use (e.g. https://bistro.example); payment gateways send guests back here. */
+  PUBLIC_WEB_URL: z.url().default('http://localhost:3000'),
+
+  // Online payments (Dodo Payments). All of API key, webhook key and product id are needed;
+  // otherwise online payment is off and every order is paid at the table.
+  DODO_PAYMENTS_API_KEY: optionalString,
+  DODO_PAYMENTS_WEBHOOK_KEY: optionalString,
+  DODO_PAYMENTS_ENVIRONMENT: z.enum(['test_mode', 'live_mode']).default('test_mode'),
+  /** One-time product with "Pay What You Want" on; each checkout sets the amount. */
+  DODO_PRODUCT_ID: optionalString,
+  /** The product's currency (Pay What You Want needs USD, EUR or GBP). */
+  DODO_CHARGE_CURRENCY: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .default('USD'),
+  /** Restaurant-currency units per 1 charge-currency unit, e.g. 1450 (RWF per USD). */
+  DODO_EXCHANGE_RATE: z.coerce.number().positive().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
