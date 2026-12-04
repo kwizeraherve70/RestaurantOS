@@ -9,7 +9,8 @@
     "start": "next start --port 3000",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@resto/shared": "workspace:*",
@@ -17,15 +18,19 @@
     "clsx": "2.1.1",
     "next": "16.5.0",
     "next-intl": "4.16.2",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "socket.io-client": "4.8.4",
     "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@resto/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",

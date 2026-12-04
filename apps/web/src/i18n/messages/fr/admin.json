@@ -1,4 +1,115 @@
 {
-  "title": "Administration",
-  "placeholder": "La gestion du menu, des tables et du personnel apparaîtra ici."
+  "title": "Admin",
+  "nav": {
+    "label": "Sections admin",
+    "overview": "Aperçu",
+    "menu": "Menu",
+    "tables": "Tables et codes QR"
+  },
+  "overview": {
+    "title": "Aujourd’hui",
+    "stats": {
+      "openOrders": "Commandes en cours",
+      "seatedTables": "Tables occupées",
+      "openRequests": "Demandes ouvertes"
+    },
+    "links": {
+      "menu": {
+        "title": "Menu",
+        "body": "Plats, prix, options et ce que voient les clients."
+      },
+      "tables": {
+        "title": "Tables et codes QR",
+        "body": "Tables, serveurs attribués et codes à imprimer."
+      },
+      "kitchen": {
+        "title": "Écran cuisine",
+        "body": "La file des commandes en direct."
+      },
+      "waiter": {
+        "title": "Écran service",
+        "body": "Demandes, commandes prêtes et tables."
+      }
+    }
+  },
+  "form": {
+    "name": "Nom",
+    "invalid": "Vérifiez ce champ.",
+    "sortOrder": "Position",
+    "visibleToGuests": "Visible par les clients",
+    "available": "Disponible",
+    "language": {
+      "en": "Anglais",
+      "rw": "Kinyarwanda",
+      "fr": "Français"
+    }
+  },
+  "errors": {
+    "conflict": "Impossible : {message}",
+    "validation": "Certaines valeurs ne sont pas valides. Vérifiez le formulaire.",
+    "notFound": "Cet élément n’existe plus. La liste a été actualisée."
+  },
+  "menu": {
+    "title": "Menu",
+    "addCategory": "Ajouter une catégorie",
+    "editCategory": "Modifier la catégorie",
+    "addItem": "Ajouter un plat",
+    "editItem": "Modifier le plat",
+    "addItemHere": "Ajouter un plat",
+    "addGroup": "Ajouter un groupe d’options",
+    "editGroup": "Modifier le groupe d’options",
+    "addOption": "Ajouter une option",
+    "editOption": "Modifier l’option",
+    "category": "Catégorie",
+    "description": "Description",
+    "price": "Prix ({currency})",
+    "priceDelta": "Variation de prix ({currency})",
+    "prepStation": "Poste de préparation",
+    "prepStationPlaceholder": "ex. grill, bar",
+    "tags": "Étiquettes",
+    "tagsPlaceholder": "ex. végétalien, épicé",
+    "allergens": "Allergènes",
+    "allergensPlaceholder": "ex. gluten, fruits à coque",
+    "imageUrl": "Lien de la photo",
+    "optionGroups": "Groupes d’options",
+    "optionGroupsHelp": "Choix réutilisables comme la taille ou la cuisson. Associez-les aux plats dans le formulaire du plat.",
+    "noGroups": "Aucun groupe d’options pour l’instant.",
+    "noCategories": "Ajoutez une catégorie pour commencer votre menu.",
+    "noItems": "Aucun plat dans cette catégorie.",
+    "hidden": "Masqué",
+    "soldOut": "Épuisé",
+    "optionGroupCount": "{count, plural, one {# groupe d’options} other {# groupes d’options}}",
+    "deleteConfirm": "Supprimer {name} ? Action irréversible.",
+    "minSelect": "Choix minimum",
+    "maxSelect": "Choix maximum",
+    "boundsInvalid": "Le minimum doit être entre 0 et 50 et ne pas dépasser le maximum.",
+    "boundsHelp": "Un minimum de 1 rend le groupe obligatoire. Un maximum de 1 affiche un choix unique.",
+    "bounds": "Choisir {min}–{max}"
+  },
+  "tables": {
+    "title": "Tables et codes QR",
+    "add": "Ajouter une table",
+    "edit": "Modifier la table {label}",
+    "label": "Nom de la table",
+    "zone": "Zone",
+    "zonePlaceholder": "ex. Terrasse",
+    "seats": "Places",
+    "waiter": "Serveur",
+    "noWaiter": "N’importe quel serveur",
+    "active": "Active (le code QR fonctionne)",
+    "status": "État",
+    "actions": "Actions",
+    "inactive": "Inactive",
+    "seated": "Occupée",
+    "free": "Libre",
+    "qr": "Code QR",
+    "rotate": "Nouveau code",
+    "rotateConfirm": "Créer un nouveau code QR pour {label} ? Le code imprimé cessera de fonctionner ; les clients déjà installés ne sont pas concernés.",
+    "deleteConfirm": "Supprimer la table {label} ? Les tables avec un historique de commandes peuvent seulement être désactivées.",
+    "empty": "Aucune table pour l’instant.",
+    "qrTitle": "Code QR — table {label}",
+    "qrAlt": "Code QR de la table {label}",
+    "qrHelp": "Imprimez-le et placez-le sur la table. Les clients le scannent pour voir le menu et commander.",
+    "download": "Télécharger le PNG"
+  }
 }

@@ -27,7 +27,12 @@ describe('POST /api/v1/auth/login', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      user: { id: 'user_kitchen', name: 'Test kitchen', email: 'kitchen@test-bistro.test', role: 'kitchen' },
+      user: {
+        id: 'user_kitchen',
+        name: 'Test kitchen',
+        email: 'kitchen@test-bistro.test',
+        role: 'kitchen',
+      },
     });
     expect(response.body.user).not.toHaveProperty('passwordHash');
     const rawCookie = (response.headers['set-cookie'] as unknown as string[])[0] ?? '';
@@ -101,7 +106,9 @@ describe('GET /api/v1/auth/me', () => {
       email: 'manager@test-bistro.test',
       password: TEST_PASSWORD,
     });
-    const viaBearer = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
+    const viaBearer = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${token}`);
     expect(viaBearer.status).toBe(200);
   });
 
@@ -134,7 +141,9 @@ describe('GET /api/v1/auth/me', () => {
       email: 'owner@test-bistro.test',
       password: TEST_PASSWORD,
     });
-    const foreign = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
+    const foreign = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${token}`);
     expect(foreign.status).toBe(401);
   });
 
@@ -148,7 +157,10 @@ describe('GET /api/v1/auth/me', () => {
       audience: 'test-bistro',
       now: () => current,
     });
-    const { token } = await service.login({ email: 'owner@test-bistro.test', password: TEST_PASSWORD });
+    const { token } = await service.login({
+      email: 'owner@test-bistro.test',
+      password: TEST_PASSWORD,
+    });
     await expect(service.verifySession(token)).resolves.toMatchObject({ role: 'owner' });
 
     current = new Date('2026-12-02T10:02:00Z');

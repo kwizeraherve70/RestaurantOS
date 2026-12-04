@@ -11,17 +11,39 @@ import { createErrorHandler, notFoundHandler } from '@/middleware/error-handler'
 import { createAuthRouter } from '@/modules/auth/auth.router';
 import type { AuthRouterOptions } from '@/modules/auth/auth.router';
 import type { AuthService } from '@/modules/auth/auth.service';
+import { createStaffRouter } from '@/modules/auth/staff.router';
 import { createHealthRouter } from '@/modules/health/health.router';
+import { createMenuRouter } from '@/modules/menu/menu.router';
+import type { MenuService } from '@/modules/menu/menu.service';
+import { createOrdersRouter } from '@/modules/orders/orders.router';
+import type { OrdersRouterOptions } from '@/modules/orders/orders.router';
+import type { OrdersService } from '@/modules/orders/orders.service';
+import { createRestaurantRouter } from '@/modules/restaurant/restaurant.router';
+import type { RestaurantService } from '@/modules/restaurant/restaurant.service';
+import { createServiceRouter } from '@/modules/service/service.router';
+import type { ServiceRouterOptions } from '@/modules/service/service.router';
+import type { ServiceService } from '@/modules/service/service.service';
+import { createTablesRouter } from '@/modules/tables/tables.router';
+import type { TablesRouterOptions } from '@/modules/tables/tables.router';
+import type { TablesService } from '@/modules/tables/tables.service';
 
 export interface AppDependencies {
   restaurantConfig: RestaurantConfig;
   authService: AuthService;
+  menuService: MenuService;
+  tablesService: TablesService;
+  ordersService: OrdersService;
+  serviceService: ServiceService;
+  restaurantService: RestaurantService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
   cookieSecure: boolean;
   trustProxy: number;
   loginRateLimit?: AuthRouterOptions['loginRateLimit'];
+  guestRateLimit?: TablesRouterOptions['guestRateLimit'];
+  placeOrderRateLimit?: OrdersRouterOptions['placeOrderRateLimit'];
+  assistanceRateLimit?: ServiceRouterOptions['assistanceRateLimit'];
 }
 
 export const API_PREFIX = '/api/v1';
@@ -52,6 +74,44 @@ export function createApp(deps: AppDependencies): Express {
       authService: deps.authService,
       cookieSecure: deps.cookieSecure,
       loginRateLimit: deps.loginRateLimit,
+    }),
+  );
+
+  app.use(`${API_PREFIX}/staff`, createStaffRouter(deps.authService));
+  app.use(`${API_PREFIX}/restaurant`, createRestaurantRouter(deps.restaurantService));
+
+  app.use(
+    `${API_PREFIX}/menu`,
+    createMenuRouter({ menuService: deps.menuService, authService: deps.authService }),
+  );
+
+  app.use(
+    `${API_PREFIX}/tables`,
+    createTablesRouter({
+      tablesService: deps.tablesService,
+      authService: deps.authService,
+      cookieSecure: deps.cookieSecure,
+      guestRateLimit: deps.guestRateLimit,
+    }),
+  );
+
+  app.use(
+    `${API_PREFIX}/orders`,
+    createOrdersRouter({
+      ordersService: deps.ordersService,
+      authService: deps.authService,
+      tablesService: deps.tablesService,
+      placeOrderRateLimit: deps.placeOrderRateLimit,
+    }),
+  );
+
+  app.use(
+    `${API_PREFIX}/service`,
+    createServiceRouter({
+      serviceService: deps.serviceService,
+      authService: deps.authService,
+      tablesService: deps.tablesService,
+      assistanceRateLimit: deps.assistanceRateLimit,
     }),
   );
 

@@ -1,4 +1,46 @@
 {
   "title": "Kitchen",
-  "placeholder": "The live order queue will appear here."
+  "sound": "Sound",
+  "changedMeanwhile": "That order changed on another screen. The board has been refreshed.",
+  "columns": {
+    "new": "New",
+    "preparing": "Preparing",
+    "ready": "Ready"
+  },
+  "empty": {
+    "new": "No new orders",
+    "preparing": "Nothing cooking",
+    "ready": "Nothing waiting"
+  },
+  "ticket": {
+    "label": "Order {number}, table {table}",
+    "table": "Table {label}",
+    "minutes": "{minutes} min",
+    "late": "Late",
+    "orderNotes": "Note",
+    "actions": {
+      "ACCEPTED": "Accept",
+      "PREPARING": "Start",
+      "READY": "Ready"
+    },
+    "waitingForWaiter": "Waiting for the waiter",
+    "reject": "Reject"
+  },
+  "cancel": {
+    "title": "Reject order #{number}",
+    "reason": "Reason (the guest sees this)",
+    "reasonPlaceholder": "e.g. out of fish today",
+    "reasonRequired": "Give a reason.",
+    "confirm": "Reject order"
+  },
+  "availability": {
+    "link": "Sold out items",
+    "title": "Sold out items",
+    "back": "Back to orders",
+    "help": "Switch off anything you have run out of. Guests see it as sold out at once.",
+    "noItems": "No items",
+    "available": "Available",
+    "soldOut": "Sold out",
+    "options": "Options"
+  }
 }

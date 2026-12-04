@@ -16,8 +16,11 @@ function flatten(tree: Tree, prefix = ''): Map<string, string> {
   return entries;
 }
 
+/** ICU argument names (`{name}`, `{count, plural, …}`); plural branch text is not one. */
 function placeholders(message: string): string[] {
-  return [...message.matchAll(/\{(\w+)/g)].map((match) => match[1] ?? '').sort();
+  return [
+    ...new Set([...message.matchAll(/\{(\w+)\s*[,}]/g)].map((match) => match[1] ?? '')),
+  ].sort();
 }
 
 const english = flatten(messagesByLocale.en as unknown as Tree);

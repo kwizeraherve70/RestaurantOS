@@ -1,4 +1,55 @@
 {
   "title": "Waiter",
-  "placeholder": "Your tables and requests will appear here."
+  "onlyMine": "My tables only",
+  "sound": "Sound",
+  "tabs": {
+    "requests": "Requests",
+    "orders": "Orders",
+    "tables": "Tables"
+  },
+  "alerts": {
+    "ready": "Order #{number} for table {table} is ready",
+    "request": "Table {table}: {type}"
+  },
+  "requests": {
+    "empty": "No requests right now.",
+    "table": "Table {label}",
+    "types": {
+      "CALL_WAITER": "Calling a waiter",
+      "BILL": "Wants the bill",
+      "HELP": "Needs help",
+      "AI_HANDOFF": "Assistant handed over"
+    },
+    "status": {
+      "OPEN": "New",
+      "ACKNOWLEDGED": "On the way"
+    },
+    "minutesAgo": "{minutes} min ago",
+    "handledBy": "Taken by {name}",
+    "acknowledge": "On my way",
+    "resolve": "Done"
+  },
+  "orders": {
+    "empty": "No open orders.",
+    "changedMeanwhile": "That order changed on another screen. The list has been refreshed.",
+    "table": "Table {label}",
+    "minutesAgo": "{minutes} min ago",
+    "actions": {
+      "SERVED": "Mark served",
+      "COMPLETED": "Paid & done"
+    },
+    "inKitchen": "In the kitchen"
+  },
+  "tables": {
+    "empty": "No tables.",
+    "mine": "Mine",
+    "free": "Free",
+    "seatedFor": "Seated {minutes} min",
+    "orders": "{count, plural, one {# order} other {# orders}}",
+    "ready": "{count} ready",
+    "requests": "{count, plural, one {# request} other {# requests}}",
+    "close": "Close table",
+    "closeConfirm": "Close table {label}? Guests will need to scan again to order.",
+    "closeBlocked": "This table still has {count, plural, one {# unfinished order} other {# unfinished orders}}. Serve and complete or cancel them first."
+  }
 }

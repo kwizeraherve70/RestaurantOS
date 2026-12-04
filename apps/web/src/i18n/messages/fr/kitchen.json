@@ -1,4 +1,46 @@
 {
   "title": "Cuisine",
-  "placeholder": "La file des commandes apparaîtra ici."
+  "sound": "Son",
+  "changedMeanwhile": "Cette commande a changé sur un autre écran. Le tableau a été actualisé.",
+  "columns": {
+    "new": "Nouvelles",
+    "preparing": "En préparation",
+    "ready": "Prêtes"
+  },
+  "empty": {
+    "new": "Aucune nouvelle commande",
+    "preparing": "Rien en cuisson",
+    "ready": "Rien en attente"
+  },
+  "ticket": {
+    "label": "Commande {number}, table {table}",
+    "table": "Table {label}",
+    "minutes": "{minutes} min",
+    "late": "En retard",
+    "orderNotes": "Note",
+    "actions": {
+      "ACCEPTED": "Accepter",
+      "PREPARING": "Commencer",
+      "READY": "Prête"
+    },
+    "waitingForWaiter": "En attente du serveur",
+    "reject": "Refuser"
+  },
+  "cancel": {
+    "title": "Refuser la commande n° {number}",
+    "reason": "Motif (visible par le client)",
+    "reasonPlaceholder": "ex. plus de poisson aujourd’hui",
+    "reasonRequired": "Indiquez un motif.",
+    "confirm": "Refuser la commande"
+  },
+  "availability": {
+    "link": "Articles épuisés",
+    "title": "Articles épuisés",
+    "back": "Retour aux commandes",
+    "help": "Désactivez ce qui est épuisé. Les clients le voient aussitôt comme épuisé.",
+    "noItems": "Aucun article",
+    "available": "Disponible",
+    "soldOut": "Épuisé",
+    "options": "Options"
+  }
 }

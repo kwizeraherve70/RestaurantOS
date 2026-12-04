@@ -11,7 +11,15 @@
   },
   "actions": {
     "signOut": "Se déconnecter",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "dismiss": "Masquer"
   },
   "states": {
     "loading": "Chargement…"
@@ -47,5 +55,27 @@
       "kitchen": "Cuisine",
       "waiter": "Serveur"
     }
+  },
+  "connection": {
+    "connecting": "Connexion…",
+    "online": "En direct",
+    "reconnecting": "Reconnexion…",
+    "offline": "Hors ligne — pas de mise à jour"
+  },
+  "orderStatus": {
+    "PENDING_PAYMENT": "En attente de paiement",
+    "PLACED": "Reçue",
+    "ACCEPTED": "Acceptée",
+    "PREPARING": "En préparation",
+    "READY": "Prête",
+    "SERVED": "Servie",
+    "COMPLETED": "Terminée",
+    "CANCELLED": "Annulée"
+  },
+  "nav": {
+    "screens": "Écrans",
+    "admin": "Admin",
+    "kitchen": "Cuisine",
+    "waiter": "Service"
   }
 }

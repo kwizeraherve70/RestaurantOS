@@ -1,7 +1,44 @@
 import type { z } from 'zod';
 
-import { API_ERROR_CODES, apiErrorResponseSchema, authSessionResponseSchema } from '@resto/shared';
-import type { AuthSessionResponse, LoginRequest } from '@resto/shared';
+import {
+  API_ERROR_CODES,
+  apiErrorResponseSchema,
+  assistanceRequestListResponseSchema,
+  assistanceRequestSchema,
+  authSessionResponseSchema,
+  categorySchema,
+  guestSessionResponseSchema,
+  managedTableListResponseSchema,
+  managedTableSchema,
+  menuItemSchema,
+  menuResponseSchema,
+  modifierGroupSchema,
+  modifierSchema,
+  orderListResponseSchema,
+  orderSchema,
+  publicRestaurantSchema,
+  staffListResponseSchema,
+  staffTableListResponseSchema,
+} from '@resto/shared';
+import type {
+  AuthSessionResponse,
+  ChangeOrderStatusInput,
+  CreateAssistanceRequestInput,
+  CreateCategoryInput,
+  CreateMenuItemInput,
+  CreateModifierGroupInput,
+  CreateModifierInput,
+  CreateTableInput,
+  LoginRequest,
+  OrderStatus,
+  PlaceOrderInput,
+  Role,
+  UpdateCategoryInput,
+  UpdateMenuItemInput,
+  UpdateModifierGroupInput,
+  UpdateModifierInput,
+  UpdateTableInput,
+} from '@resto/shared';
 
 /** Thrown for any non-2xx response or network failure. `code` matches API_ERROR_CODES. */
 export class ApiError extends Error {
@@ -9,6 +46,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -38,7 +76,12 @@ async function send(path: string, options: RequestOptions = {}): Promise<Respons
     const json: unknown = await response.json().catch(() => null);
     const parsed = apiErrorResponseSchema.safeParse(json);
     throw parsed.success
-      ? new ApiError(response.status, parsed.data.error.code, parsed.data.error.message)
+      ? new ApiError(
+          response.status,
+          parsed.data.error.code,
+          parsed.data.error.message,
+          parsed.data.error.details,
+        )
       : new ApiError(response.status, API_ERROR_CODES.internal, response.statusText);
   }
   return response;
@@ -53,14 +96,141 @@ async function request<S extends z.ZodType>(
   return schema.parse(await response.json());
 }
 
+async function sendOnly(path: string, options: RequestOptions): Promise<void> {
+  await send(path, options);
+}
+
+const id = (value: string) => encodeURIComponent(value);
+
 /** Typed client for the Express API. The web app has no other data source. */
 export const api = {
   auth: {
     login: (input: LoginRequest): Promise<AuthSessionResponse> =>
       request('/auth/login', authSessionResponseSchema, { method: 'POST', body: input }),
     me: (): Promise<AuthSessionResponse> => request('/auth/me', authSessionResponseSchema),
-    logout: async (): Promise<void> => {
-      await send('/auth/logout', { method: 'POST' });
-    },
+    logout: () => sendOnly('/auth/logout', { method: 'POST' }),
   },
+
+  restaurant: {
+    get: () => request('/restaurant', publicRestaurantSchema),
+  },
+
+  staff: {
+    list: (role?: Role) =>
+      request(role ? `/staff?role=${role}` : '/staff', staffListResponseSchema),
+  },
+
+  menu: {
+    /** Guest view: visible items only, sold-out items flagged. */
+    get: () => request('/menu', menuResponseSchema),
+    manage: () => request('/menu/manage', menuResponseSchema),
+    setItemAvailability: (itemId: string, available: boolean) =>
+      request(`/menu/items/${id(itemId)}/availability`, menuItemSchema, {
+        method: 'PUT',
+        body: { available },
+      }),
+    setModifierAvailability: (modifierId: string, available: boolean) =>
+      request(`/menu/modifiers/${id(modifierId)}/availability`, modifierSchema, {
+        method: 'PUT',
+        body: { available },
+      }),
+    createCategory: (input: CreateCategoryInput) =>
+      request('/menu/categories', categorySchema, { method: 'POST', body: input }),
+    updateCategory: (categoryId: string, input: UpdateCategoryInput) =>
+      request(`/menu/categories/${id(categoryId)}`, categorySchema, {
+        method: 'PATCH',
+        body: input,
+      }),
+    deleteCategory: (categoryId: string) =>
+      sendOnly(`/menu/categories/${id(categoryId)}`, { method: 'DELETE' }),
+    createItem: (input: CreateMenuItemInput) =>
+      request('/menu/items', menuItemSchema, { method: 'POST', body: input }),
+    updateItem: (itemId: string, input: UpdateMenuItemInput) =>
+      request(`/menu/items/${id(itemId)}`, menuItemSchema, { method: 'PATCH', body: input }),
+    deleteItem: (itemId: string) => sendOnly(`/menu/items/${id(itemId)}`, { method: 'DELETE' }),
+    createModifierGroup: (input: CreateModifierGroupInput) =>
+      request('/menu/modifier-groups', modifierGroupSchema, { method: 'POST', body: input }),
+    updateModifierGroup: (groupId: string, input: UpdateModifierGroupInput) =>
+      request(`/menu/modifier-groups/${id(groupId)}`, modifierGroupSchema, {
+        method: 'PATCH',
+        body: input,
+      }),
+    deleteModifierGroup: (groupId: string) =>
+      sendOnly(`/menu/modifier-groups/${id(groupId)}`, { method: 'DELETE' }),
+    createModifier: (groupId: string, input: CreateModifierInput) =>
+      request(`/menu/modifier-groups/${id(groupId)}/modifiers`, modifierSchema, {
+        method: 'POST',
+        body: input,
+      }),
+    updateModifier: (modifierId: string, input: UpdateModifierInput) =>
+      request(`/menu/modifiers/${id(modifierId)}`, modifierSchema, {
+        method: 'PATCH',
+        body: input,
+      }),
+    deleteModifier: (modifierId: string) =>
+      sendOnly(`/menu/modifiers/${id(modifierId)}`, { method: 'DELETE' }),
+  },
+
+  tables: {
+    /** Joins (or opens) the table's session; sets the guest cookie. */
+    join: (qrToken: string) =>
+      request(`/tables/by-token/${id(qrToken)}/session`, guestSessionResponseSchema, {
+        method: 'POST',
+      }),
+    list: () => request('/tables', staffTableListResponseSchema),
+    manage: () => request('/tables/manage', managedTableListResponseSchema),
+    create: (input: CreateTableInput) =>
+      request('/tables', managedTableSchema, { method: 'POST', body: input }),
+    update: (tableId: string, input: UpdateTableInput) =>
+      request(`/tables/${id(tableId)}`, managedTableSchema, { method: 'PATCH', body: input }),
+    rotateQr: (tableId: string) =>
+      request(`/tables/${id(tableId)}/rotate-qr`, managedTableSchema, { method: 'POST' }),
+    remove: (tableId: string) => sendOnly(`/tables/${id(tableId)}`, { method: 'DELETE' }),
+    closeSession: (tableId: string) =>
+      sendOnly(`/tables/${id(tableId)}/close-session`, { method: 'POST' }),
+  },
+
+  orders: {
+    place: (input: PlaceOrderInput) =>
+      request('/orders/guest', orderSchema, { method: 'POST', body: input }),
+    listMine: () => request('/orders/guest', orderListResponseSchema),
+    cancelMine: (orderId: string) =>
+      request(`/orders/guest/${id(orderId)}/cancel`, orderSchema, { method: 'POST', body: {} }),
+    list: (statuses?: readonly OrderStatus[]) =>
+      request(
+        statuses ? `/orders?status=${statuses.join(',')}` : '/orders',
+        orderListResponseSchema,
+      ),
+    changeStatus: (orderId: string, input: ChangeOrderStatusInput) =>
+      request(`/orders/${id(orderId)}/status`, orderSchema, { method: 'POST', body: input }),
+  },
+
+  service: {
+    create: (input: CreateAssistanceRequestInput) =>
+      request('/service/guest/requests', assistanceRequestSchema, { method: 'POST', body: input }),
+    listMine: () => request('/service/guest/requests', assistanceRequestListResponseSchema),
+    list: () => request('/service/requests', assistanceRequestListResponseSchema),
+    acknowledge: (requestId: string) =>
+      request(`/service/requests/${id(requestId)}/acknowledge`, assistanceRequestSchema, {
+        method: 'POST',
+      }),
+    resolve: (requestId: string) =>
+      request(`/service/requests/${id(requestId)}/resolve`, assistanceRequestSchema, {
+        method: 'POST',
+      }),
+  },
+};
+
+/** Query keys, so mutations and socket events invalidate the right caches. */
+export const queryKeys = {
+  restaurant: ['restaurant'] as const,
+  menu: ['menu', 'customer'] as const,
+  menuManage: ['menu', 'manage'] as const,
+  guestOrders: ['orders', 'guest'] as const,
+  guestRequests: ['service', 'guest'] as const,
+  orders: ['orders', 'staff'] as const,
+  tables: ['tables', 'staff'] as const,
+  tablesManage: ['tables', 'manage'] as const,
+  requests: ['service', 'staff'] as const,
+  staff: (role?: Role) => ['staff', role ?? 'all'] as const,
 };

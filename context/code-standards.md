@@ -22,6 +22,7 @@
 - Errors: throw `AppError(code, httpStatus, message)`; a single error middleware returns `{ error: { code, message } }`.
 - Auth via middleware: `requireRole('kitchen', 'manager')`.
 - Secrets and per-instance values come from env + the validated restaurant config only.
+- A new env var also goes in `.env.example` and in `turbo.json` (`globalPassThroughEnv` for runtime settings; a task's `env` only when it changes build output). Turbo runs in strict env mode and drops undeclared vars — local runs hide this because the apps read `.env` themselves.
 - Every webhook and job handler is idempotent.
 
 ## Database (Prisma)
@@ -69,7 +70,7 @@
 
 - Unit tests next to the code (`*.test.ts`) with Vitest.
 - Required tests: order state machine, payment webhook idempotency, AI tools (grounding: unknown item → no result), RBAC per route.
-- Playwright e2e for the full flow QR → kitchen → waiter → served on the seeded demo restaurant.
+- Playwright e2e for the full flow QR → kitchen → waiter → served on the seeded demo restaurant: `apps/web/e2e/*.spec.ts`, run with `pnpm e2e` against a migrated, seeded database (starts `pnpm dev` unless `E2E_BASE_URL` points at a running stack; `E2E_CHROME_PATH` uses an installed Chrome). Specs run serially, pick a free table, assert cross-screen changes without reloading, and finish or cancel whatever they created. Each run signs in 3 times — mind the login limit (10 per 15 min per IP).
 
 ## Accessibility
 

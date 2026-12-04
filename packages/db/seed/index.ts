@@ -91,7 +91,11 @@ async function main(): Promise<void> {
         update: data,
       });
       for (const [modIndex, modifier] of group.modifiers.entries()) {
-        const modData = { name: modifier.name, priceDelta: modifier.priceDelta, sortOrder: modIndex };
+        const modData = {
+          name: modifier.name,
+          priceDelta: modifier.priceDelta,
+          sortOrder: modIndex,
+        };
         await prisma.modifier.upsert({
           where: { id: modifier.id },
           create: { id: modifier.id, groupId: group.id, ...modData },
@@ -124,7 +128,9 @@ async function main(): Promise<void> {
         });
         for (const [groupIndex, groupId] of (item.modifierGroupIds ?? []).entries()) {
           await prisma.menuItemModifierGroup.upsert({
-            where: { menuItemId_modifierGroupId: { menuItemId: item.id, modifierGroupId: groupId } },
+            where: {
+              menuItemId_modifierGroupId: { menuItemId: item.id, modifierGroupId: groupId },
+            },
             create: { menuItemId: item.id, modifierGroupId: groupId, sortOrder: groupIndex },
             update: { sortOrder: groupIndex },
           });
@@ -135,11 +141,16 @@ async function main(): Promise<void> {
     const existingAiConfig = await prisma.aiConfig.findFirst();
     if (!existingAiConfig) {
       await prisma.aiConfig.create({
-        data: { enabled: restaurantConfig.features.aiAssistant, languages: restaurantConfig.locales.enabled },
+        data: {
+          enabled: restaurantConfig.features.aiAssistant,
+          languages: restaurantConfig.locales.enabled,
+        },
       });
     }
 
-    console.log(`Seeded ${restaurantConfig.name}: ${staff.length} staff, ${demoTables.length} tables.`);
+    console.log(
+      `Seeded ${restaurantConfig.name}: ${staff.length} staff, ${demoTables.length} tables.`,
+    );
   } finally {
     await prisma.$disconnect();
   }

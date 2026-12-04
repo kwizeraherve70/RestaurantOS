@@ -19,7 +19,8 @@
     "db:deploy": "pnpm --filter @resto/db db:deploy",
     "db:seed": "pnpm --filter @resto/db db:seed",
     "infra:up": "docker compose up -d postgres redis",
-    "infra:down": "docker compose down"
+    "infra:down": "docker compose down",
+    "e2e": "pnpm --filter @resto/web e2e"
   },
   "devDependencies": {
     "prettier": "3.10.1",

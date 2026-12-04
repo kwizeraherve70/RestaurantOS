@@ -24,7 +24,10 @@ FROM deps AS build
 ARG API_INTERNAL_URL=http://api:4000
 ENV API_INTERNAL_URL=$API_INTERNAL_URL
 COPY . .
-RUN pnpm db:generate && pnpm turbo run build
+# prisma.config.ts requires DATABASE_URL even to generate the client; nothing connects at
+# build time, so a placeholder for this step only (not baked into any image).
+RUN export DATABASE_URL=postgresql://build:build@localhost:5432/build \
+  && pnpm db:generate && pnpm turbo run build
 
 # ── API: runs migrations on start, optional demo seed ─────────────────────
 FROM base AS api

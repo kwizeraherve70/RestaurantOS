@@ -1,4 +1,115 @@
 {
   "title": "Admin",
-  "placeholder": "Menu, tables and staff management will appear here."
+  "nav": {
+    "label": "Admin sections",
+    "overview": "Overview",
+    "menu": "Menu",
+    "tables": "Tables & QR codes"
+  },
+  "overview": {
+    "title": "Today",
+    "stats": {
+      "openOrders": "Open orders",
+      "seatedTables": "Seated tables",
+      "openRequests": "Open requests"
+    },
+    "links": {
+      "menu": {
+        "title": "Menu",
+        "body": "Dishes, prices, options and what guests can see."
+      },
+      "tables": {
+        "title": "Tables & QR codes",
+        "body": "Tables, waiter assignment and the codes to print."
+      },
+      "kitchen": {
+        "title": "Kitchen screen",
+        "body": "The live order queue."
+      },
+      "waiter": {
+        "title": "Waiter screen",
+        "body": "Requests, ready orders and tables."
+      }
+    }
+  },
+  "form": {
+    "name": "Name",
+    "invalid": "Check this field.",
+    "sortOrder": "Position",
+    "visibleToGuests": "Visible to guests",
+    "available": "Available",
+    "language": {
+      "en": "English",
+      "rw": "Kinyarwanda",
+      "fr": "French"
+    }
+  },
+  "errors": {
+    "conflict": "Not possible: {message}",
+    "validation": "Some values are not valid. Check the form.",
+    "notFound": "It no longer exists. The list has been refreshed."
+  },
+  "menu": {
+    "title": "Menu",
+    "addCategory": "Add category",
+    "editCategory": "Edit category",
+    "addItem": "Add dish",
+    "editItem": "Edit dish",
+    "addItemHere": "Add dish",
+    "addGroup": "Add option group",
+    "editGroup": "Edit option group",
+    "addOption": "Add option",
+    "editOption": "Edit option",
+    "category": "Category",
+    "description": "Description",
+    "price": "Price ({currency})",
+    "priceDelta": "Price change ({currency})",
+    "prepStation": "Prep station",
+    "prepStationPlaceholder": "e.g. grill, bar",
+    "tags": "Tags",
+    "tagsPlaceholder": "e.g. vegan, spicy",
+    "allergens": "Allergens",
+    "allergensPlaceholder": "e.g. gluten, nuts",
+    "imageUrl": "Photo link",
+    "optionGroups": "Option groups",
+    "optionGroupsHelp": "Reusable choices such as size or cooking level. Attach them to dishes in the dish form.",
+    "noGroups": "No option groups yet.",
+    "noCategories": "Add a category to start your menu.",
+    "noItems": "No dishes in this category.",
+    "hidden": "Hidden",
+    "soldOut": "Sold out",
+    "optionGroupCount": "{count, plural, one {# option group} other {# option groups}}",
+    "deleteConfirm": "Delete {name}? This cannot be undone.",
+    "minSelect": "Minimum choices",
+    "maxSelect": "Maximum choices",
+    "boundsInvalid": "Minimum must be 0–50 and not more than the maximum.",
+    "boundsHelp": "Minimum 1 makes the group required. Maximum 1 shows a single choice.",
+    "bounds": "Choose {min}–{max}"
+  },
+  "tables": {
+    "title": "Tables & QR codes",
+    "add": "Add table",
+    "edit": "Edit table {label}",
+    "label": "Table name",
+    "zone": "Area",
+    "zonePlaceholder": "e.g. Terrace",
+    "seats": "Seats",
+    "waiter": "Waiter",
+    "noWaiter": "Any waiter",
+    "active": "Active (QR code works)",
+    "status": "Status",
+    "actions": "Actions",
+    "inactive": "Inactive",
+    "seated": "Seated",
+    "free": "Free",
+    "qr": "QR code",
+    "rotate": "New code",
+    "rotateConfirm": "Make a new QR code for {label}? The printed code stops working; guests already seated are not affected.",
+    "deleteConfirm": "Delete table {label}? Tables with order history can only be deactivated.",
+    "empty": "No tables yet.",
+    "qrTitle": "QR code — table {label}",
+    "qrAlt": "QR code for table {label}",
+    "qrHelp": "Print it and place it on the table. Guests scan it to see the menu and order.",
+    "download": "Download PNG"
+  }
 }

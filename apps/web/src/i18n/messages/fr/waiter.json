@@ -1,4 +1,55 @@
 {
-  "title": "Serveur",
-  "placeholder": "Vos tables et demandes apparaîtront ici."
+  "title": "Service",
+  "onlyMine": "Mes tables seulement",
+  "sound": "Son",
+  "tabs": {
+    "requests": "Demandes",
+    "orders": "Commandes",
+    "tables": "Tables"
+  },
+  "alerts": {
+    "ready": "Commande n° {number} pour la table {table} prête",
+    "request": "Table {table} : {type}"
+  },
+  "requests": {
+    "empty": "Aucune demande pour le moment.",
+    "table": "Table {label}",
+    "types": {
+      "CALL_WAITER": "Appelle un serveur",
+      "BILL": "Demande l’addition",
+      "HELP": "A besoin d’aide",
+      "AI_HANDOFF": "Transmis par l’assistant"
+    },
+    "status": {
+      "OPEN": "Nouvelle",
+      "ACKNOWLEDGED": "En route"
+    },
+    "minutesAgo": "il y a {minutes} min",
+    "handledBy": "Prise par {name}",
+    "acknowledge": "J’arrive",
+    "resolve": "Terminé"
+  },
+  "orders": {
+    "empty": "Aucune commande en cours.",
+    "changedMeanwhile": "Cette commande a changé sur un autre écran. La liste a été actualisée.",
+    "table": "Table {label}",
+    "minutesAgo": "il y a {minutes} min",
+    "actions": {
+      "SERVED": "Marquer servie",
+      "COMPLETED": "Payée et terminée"
+    },
+    "inKitchen": "En cuisine"
+  },
+  "tables": {
+    "empty": "Aucune table.",
+    "mine": "À moi",
+    "free": "Libre",
+    "seatedFor": "Installée depuis {minutes} min",
+    "orders": "{count, plural, one {# commande} other {# commandes}}",
+    "ready": "{count} prête(s)",
+    "requests": "{count, plural, one {# demande} other {# demandes}}",
+    "close": "Libérer la table",
+    "closeConfirm": "Libérer la table {label} ? Les clients devront scanner à nouveau pour commander.",
+    "closeBlocked": "Cette table a encore {count, plural, one {# commande non terminée} other {# commandes non terminées}}. Servez-les et terminez-les ou annulez-les d’abord."
+  }
 }

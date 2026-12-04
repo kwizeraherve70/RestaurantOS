@@ -67,6 +67,9 @@ Brand overrides are checked at provisioning: `brand` vs `brand-contrast` must re
 - **Badge / StatusBadge** — one tone per order status token.
 - **Card**, **BottomSheet**, **Dialog** (native `<dialog>`), **Tabs**, **Toast**, **Input / Select / Textarea / Switch**, **DataTable**, **EmptyState**, **Skeleton**.
 - Shared composites: `MenuItemCard`, `ModifierPicker`, `CartBar`, `ChatPanel`, `OrderTicket`, `OrderTimeline`, `TableTile`, `AssistanceRequestCard`, `QrCodeCard`, `StatCard`, `LanguageSwitcher`, `ConnectionIndicator`.
+- Implemented so far (`components/ui`): `Button`, `Input`, `Textarea`, `Select`, `Switch` (`role="switch"`), `Badge`, `Dialog` (native `<dialog>`, `sheet` variant = bottom sheet on phones), `Tabs` (WAI-ARIA, arrow keys). `components/common`: `EmptyState`, `LanguageSwitcher`, `OrderStatusBadge`, `ConnectionIndicator`, `RealtimeProvider`. Area composites live in `features/*` (`MenuItemCard`, `ModifierPicker`, `OrderTicket`, panels).
+- Kitchen: dark `kds-bg` content area under a light header; tickets are light cards, order number 32 px bold, lines 20 px, actions `xl` (56 px). A ticket counts as late after 15 min (`LATE_AFTER_MINUTES`) and gets a `danger` border + "Late" label.
+- Confirmations (cancel order, close table, delete, new QR code) currently use the browser's `window.confirm`; replace with `Dialog` when the design pass happens.
 
 ## Forms
 

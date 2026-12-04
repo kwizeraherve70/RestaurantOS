@@ -2,6 +2,21 @@
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": ["NODE_ENV"],
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "REDIS_URL",
+    "API_PORT",
+    "JWT_SECRET",
+    "COOKIE_SECURE",
+    "TRUST_PROXY",
+    "SESSION_TTL_HOURS",
+    "LOG_LEVEL",
+    "APP_VERSION",
+    "RESTAURANT_CONFIG_PATH",
+    "QUEUE_PREFIX",
+    "SEED_STAFF_PASSWORD",
+    "SEED_DEMO"
+  ],
   "tasks": {
     "db:generate": {
       "inputs": ["prisma/schema.prisma", "prisma.config.ts"],
@@ -24,7 +39,8 @@
     "dev": {
       "dependsOn": ["^db:generate", "db:generate"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["API_INTERNAL_URL"]
     }
   }
 }

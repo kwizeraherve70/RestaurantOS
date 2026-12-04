@@ -274,6 +274,8 @@ model Order {
   serviceChargeAmount Int         @default(0)
   total               Int
   notes               String?
+  /// Client-generated id that makes placing an order idempotent (double taps, retries).
+  clientRequestId     String?     @unique
   placedAt            DateTime?
   acceptedAt          DateTime?
   preparingAt         DateTime?

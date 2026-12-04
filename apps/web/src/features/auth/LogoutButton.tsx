@@ -20,7 +20,12 @@ export function LogoutButton() {
   });
 
   return (
-    <Button variant="secondary" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending}>
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={() => logout.mutate()}
+      disabled={logout.isPending}
+    >
       {t('signOut')}
     </Button>
   );

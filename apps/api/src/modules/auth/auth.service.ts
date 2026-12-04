@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { jwtVerify, SignJWT } from 'jose';
 
 import { API_ERROR_CODES, ROLES } from '@resto/shared';
-import type { LoginRequest, Role, StaffUser } from '@resto/shared';
+import type { LoginRequest, Role, StaffMember, StaffUser } from '@resto/shared';
 
 import { AppError } from '@/lib/app-error';
 
@@ -19,7 +19,20 @@ export interface AuthServiceOptions {
   sessionTtlSeconds: number;
   /** Audience claim; the restaurant slug, so a token from one instance is useless on another. */
   audience: string;
+  /** Lifetime of a guest's table-session token. Defaults to 12 hours. */
+  guestTtlSeconds?: number;
   now?: () => Date;
+}
+
+/** Claims of the anonymous token a guest gets after scanning a table's QR code. */
+export interface GuestClaims {
+  tableSessionId: string;
+  tableId: string;
+}
+
+export interface GuestTokenResult {
+  token: string;
+  expiresInSeconds: number;
 }
 
 export interface LoginResult {
@@ -31,6 +44,13 @@ export interface LoginResult {
 export interface AuthService {
   login(input: LoginRequest): Promise<LoginResult>;
   verifySession(token: string): Promise<StaffUser>;
+  /** Active staff member by id, or null. Lets other modules validate assignments. */
+  findActiveStaff(id: string): Promise<StaffUser | null>;
+  /** Active staff for pickers, optionally of one role. */
+  listStaff(role?: Role): Promise<StaffMember[]>;
+  issueGuestToken(claims: GuestClaims): Promise<GuestTokenResult>;
+  /** Checks the signature and expiry only; callers check the session is still open. */
+  verifyGuestToken(token: string): Promise<GuestClaims>;
 }
 
 function toStaffUser(record: AuthUserRecord): StaffUser {
@@ -46,6 +66,9 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
   const now = options.now ?? (() => new Date());
   const secret = new TextEncoder().encode(options.jwtSecret);
   const issuer = 'restaurantos-api';
+  // A distinct issuer means a guest token is never accepted as a staff session, and vice versa.
+  const guestIssuer = 'restaurantos-guest';
+  const guestTtlSeconds = options.guestTtlSeconds ?? 12 * 60 * 60;
 
   const invalidCredentials = () =>
     new AppError(API_ERROR_CODES.invalidCredentials, 401, 'Email or password is incorrect');
@@ -92,6 +115,43 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
       const record = await repository.findById(subject);
       if (!record || !record.active) throw AppError.unauthenticated('Session is no longer valid');
       return toStaffUser(record);
+    },
+
+    async findActiveStaff(id) {
+      const record = await repository.findById(id);
+      return record?.active ? toStaffUser(record) : null;
+    },
+
+    listStaff: (role) => repository.listActive(role),
+
+    async issueGuestToken({ tableSessionId, tableId }) {
+      const issuedAtSeconds = Math.floor(now().getTime() / 1000);
+      const token = await new SignJWT({ tid: tableId })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject(tableSessionId)
+        .setIssuer(guestIssuer)
+        .setAudience(audience)
+        .setIssuedAt(issuedAtSeconds)
+        .setExpirationTime(issuedAtSeconds + guestTtlSeconds)
+        .sign(secret);
+      return { token, expiresInSeconds: guestTtlSeconds };
+    },
+
+    async verifyGuestToken(token) {
+      try {
+        const { payload } = await jwtVerify(token, secret, {
+          issuer: guestIssuer,
+          audience,
+          algorithms: ['HS256'],
+          currentDate: now(),
+        });
+        if (typeof payload.sub !== 'string' || typeof payload.tid !== 'string') {
+          throw new Error('Missing guest claims');
+        }
+        return { tableSessionId: payload.sub, tableId: payload.tid };
+      } catch {
+        throw AppError.unauthenticated('Table session is invalid or expired');
+      }
     },
   };
 }
