@@ -1,0 +1,31 @@
+{
+  "name": "@resto/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "tsx --env-file-if-exists=../../.env scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
+    "@langchain/core": "1.5.1",
+    "@langchain/langgraph": "1.7.7",
+    "@resto/shared": "workspace:*",
+    "groq-sdk": "1.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@resto/config": "workspace:*",
+    "eslint": "9.39.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

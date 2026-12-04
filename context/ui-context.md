@@ -69,6 +69,8 @@ Brand overrides are checked at provisioning: `brand` vs `brand-contrast` must re
 - Shared composites: `MenuItemCard`, `ModifierPicker`, `CartBar`, `ChatPanel`, `OrderTicket`, `OrderTimeline`, `TableTile`, `AssistanceRequestCard`, `QrCodeCard`, `StatCard`, `LanguageSwitcher`, `ConnectionIndicator`.
 - Implemented so far (`components/ui`): `Button`, `Input`, `Textarea`, `Select`, `Switch` (`role="switch"`), `Badge`, `Dialog` (native `<dialog>`, `sheet` variant = bottom sheet on phones), `Tabs` (WAI-ARIA, arrow keys). `components/common`: `EmptyState`, `LanguageSwitcher`, `OrderStatusBadge`, `ConnectionIndicator`, `RealtimeProvider`. Area composites live in `features/*` (`MenuItemCard`, `ModifierPicker`, `OrderTicket`, panels).
 - Kitchen: dark `kds-bg` content area under a light header; tickets are light cards, order number 32 px bold, lines 20 px, actions `xl` (56 px). A ticket counts as late after 15 min (`LATE_AFTER_MINUTES`) and gets a `danger` border + "Late" label.
+- AI chat (`features/chat`): "Ask" button in the guest bottom bar (beside the cart, full width when the cart is empty) opens a `Dialog` sheet; guest bubbles `bg-brand` right-aligned, assistant bubbles `bg-surface-raised` bordered, left; composer in the sheet footer; suggestion chips (`rounded-full`, 44 px) when empty. Cart proposals are cards with item, options, price and one confirm button; once applied, or no longer possible, the card says so instead.
+- Admin AI review: flagged messages get a `danger` border and `danger` badges; tool results are collapsed in `<details>`.
 - Confirmations (cancel order, close table, delete, new QR code) currently use the browser's `window.confirm`; replace with `Dialog` when the design pass happens.
 
 ## Forms

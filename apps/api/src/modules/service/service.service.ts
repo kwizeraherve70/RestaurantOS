@@ -7,6 +7,7 @@ import {
 import type {
   AssistanceRequest,
   AssistanceRequestStatus,
+  AssistanceRequestType,
   CreateAssistanceRequestInput,
   GuestSessionResponse,
   RealtimeEvent,
@@ -36,6 +37,8 @@ export interface ServiceService {
     guest: GuestSessionResponse,
     input: CreateAssistanceRequestInput,
   ): Promise<CreatedAssistanceRequest>;
+  /** Raised by the AI assistant when a guest needs a person; deduplicated like guest requests. */
+  raiseAiHandoff(guest: GuestSessionResponse, note: string): Promise<CreatedAssistanceRequest>;
   listForSession(tableSessionId: string): Promise<AssistanceRequest[]>;
   /** Active requests (open or acknowledged) of tables that are still seated. */
   listActive(): Promise<AssistanceRequest[]>;
@@ -84,19 +87,27 @@ export function createServiceService(options: ServiceServiceOptions): ServiceSer
     return updated;
   }
 
+  async function raise(
+    guest: GuestSessionResponse,
+    type: AssistanceRequestType,
+    note: string | null,
+  ): Promise<CreatedAssistanceRequest> {
+    const existing = await repository.findActive(guest.session.id, type);
+    if (existing) return { request: existing, created: false };
+    const request = await repository.create({
+      tableId: guest.table.id,
+      tableSessionId: guest.session.id,
+      type,
+      note,
+    });
+    publish(REALTIME_EVENTS.assistanceRequested, request);
+    return { request, created: true };
+  }
+
   return {
-    async createForGuest(guest, { type, note }) {
-      const existing = await repository.findActive(guest.session.id, type);
-      if (existing) return { request: existing, created: false };
-      const request = await repository.create({
-        tableId: guest.table.id,
-        tableSessionId: guest.session.id,
-        type,
-        note: note ?? null,
-      });
-      publish(REALTIME_EVENTS.assistanceRequested, request);
-      return { request, created: true };
-    },
+    createForGuest: (guest, { type, note }) => raise(guest, type, note ?? null),
+
+    raiseAiHandoff: (guest, note) => raise(guest, 'AI_HANDOFF', note.slice(0, 300)),
 
     listForSession: (tableSessionId) =>
       repository.list({ statuses: ['OPEN', 'ACKNOWLEDGED', 'RESOLVED'], tableSessionId }),

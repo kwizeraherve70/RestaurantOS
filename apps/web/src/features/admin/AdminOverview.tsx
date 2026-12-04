@@ -21,6 +21,7 @@ export function AdminOverview() {
   const links = [
     { href: '/admin/menu', key: 'menu' },
     { href: '/admin/tables', key: 'tables' },
+    { href: '/admin/ai', key: 'ai' },
     { href: '/kitchen', key: 'kitchen' },
     { href: '/waiter', key: 'waiter' },
   ] as const;

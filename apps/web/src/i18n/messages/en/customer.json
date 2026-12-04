@@ -93,5 +93,44 @@
       "sent": "Sent",
       "onTheWay": "On the way"
     }
+  },
+  "chat": {
+    "open": "Ask our assistant",
+    "openShort": "Ask",
+    "openLabel": "Ask our assistant",
+    "title": "Ask our assistant",
+    "disclaimer": "I can help you choose and suggest dishes for your cart. You confirm every change. For allergies, please check with staff.",
+    "conversationLabel": "Conversation",
+    "you": "You:",
+    "assistant": "Assistant:",
+    "inputLabel": "Your message",
+    "inputPlaceholder": "Ask about the menu…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "remaining": "{count, plural, one {# message left} other {# messages left}} for this table",
+    "handoff": "A waiter has been called and will come to your table.",
+    "startAgain": "Start a new order",
+    "suggestions": {
+      "recommend": "What do you recommend?",
+      "vegetarian": "Anything vegetarian?",
+      "cart": "What’s in my order so far?"
+    },
+    "errors": {
+      "unavailable": "The assistant can’t answer right now. You can browse the menu or call a waiter.",
+      "limit": "This table has used all its assistant messages. A waiter is happy to help.",
+      "busy": "Still answering your last message — one moment.",
+      "rateLimited": "Too many messages at once. Please wait a moment and try again.",
+      "ended": "This table session has ended."
+    },
+    "proposal": {
+      "addTitle": "Add {quantity} × {name}",
+      "removeTitle": "Remove {quantity} × {name}",
+      "confirmAdd": "Add to my order",
+      "confirmRemove": "Remove from my order",
+      "added": "Added to your order",
+      "removed": "Removed from your order",
+      "unavailable": "No longer available",
+      "lineGone": "Already removed"
+    }
   }
 }

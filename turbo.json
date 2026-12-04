@@ -15,7 +15,14 @@
     "RESTAURANT_CONFIG_PATH",
     "QUEUE_PREFIX",
     "SEED_STAFF_PASSWORD",
-    "SEED_DEMO"
+    "SEED_DEMO",
+    "LLM_PRIMARY",
+    "GROQ_API_KEY",
+    "GROQ_MODEL",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_MODEL",
+    "ANTHROPIC_EFFORT",
+    "LLM_TIMEOUT_MS"
   ],
   "tasks": {
     "db:generate": {

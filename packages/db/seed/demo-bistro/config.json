@@ -15,5 +15,5 @@
     "fonts": { "display": "Fraunces" }
   },
   "ordering": { "paymentMode": "PAY_AFTER" },
-  "features": { "aiAssistant": false, "onlinePayments": false }
+  "features": { "aiAssistant": true, "onlinePayments": false }
 }

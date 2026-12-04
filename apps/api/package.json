@@ -14,6 +14,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@resto/ai": "workspace:*",
     "@resto/db": "workspace:*",
     "@resto/shared": "workspace:*",
     "bcryptjs": "3.0.3",

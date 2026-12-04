@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Start Phase 2 (AI assistant) once the LLM provider is chosen; Phase 1 translation review and device testing run alongside.
+- Phase 2 (AI assistant): built on branch `phase-2/ai-assistant` (not pushed yet). Remaining: add the LLM keys and run the live smoke check, native review of RW/FR drafts, then push + PR. Phase 1 translation review and device testing run alongside.
 
 ## Roadmap
 
@@ -16,7 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
 | 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Done (merged PR #1) — translation review + device testing open | — |
-| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | — | LLM provider |
+| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | Built (branch `phase-2/ai-assistant`) — live LLM check + RW/FR review open | API keys in `.env` |
 | 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
 | 5 · Analytics & polish | Sales, top items, peak hours, AOV, AI conversion insights, printable QR stands, installs #2–3 | — | — |
@@ -65,6 +65,17 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Fixed: Caddy matched `/socket.io/*` but the socket path is `/socket.io` (no trailing slash), so live traffic went via Next.js's rewrite by accident; now matched directly to the API (checked with the web container stopped).
   - Fixed: the API entrypoint ran `pnpm`, which corepack downloaded on every fresh container start (~2 min, needs internet); it now calls the Prisma CLI directly — healthy in ~16 s.
   - Known, not fixed: api/worker images are ~1.8 GB (whole workspace incl. dev deps; a `pnpm deploy --prod` stage would shrink them — Phase 4 provisioning); no favicon yet (404).
+- 2026-12-04 — **Phase 2 · LLM provider layer** (`packages/ai`). Decision: Groq primary, Anthropic Claude Haiku 5.5 backup (user). Provider-neutral `LlmProvider` (messages, tool calls, stop reasons incl. `refusal`, usage); Groq adapter (`groq-sdk` 1.6.0, OpenAI-style tools; malformed tool JSON → provider error); Anthropic adapter (`@anthropic-ai/sdk` 1.16.0; adaptive thinking left on, `effort` low, no sampling params, prompt caching, raw blocks replayed unchanged for the same model, tool results of a turn grouped, tool ids sanitised); fallback provider (per request, provider errors only); `createLlmProvider` (both → chain, one → alone, none → `null`). API env + `llmSettingsFromEnv`; `.env.example`, turbo pass-through, compose, Dockerfile manifest copy. `pnpm --filter @resto/ai smoke` makes one live call per configured provider.
+  - Verified: typecheck, lint, build, format; tests ai 13 (message conversion both ways, replay rules, request params, refusal, error mapping incl. aborts, fallback paths, factory), api 311 (+3 env mapping).
+  - Not verified: live calls — no keys in `.env` yet (run the smoke command once they are). Docker image not rebuilt.
+- 2026-12-04 — **Phase 2 · Dining assistant agent** (`packages/ai`). Tools over injected data: `searchMenu` (text/tags/allergen exclusion/max price, accent-insensitive across locales, sold-out list), `getItemDetails`, `getRecommendations` (featured first), `viewCart` (shared totals), `addToCart`/`removeFromCart` (return *proposals* the guest confirms — the agent never changes the cart), `requestWaiter` (once per turn). zod inputs, JSON Schema for providers. Versioned prompt `assistant.v1` (persona/tone/languages/upsell rules/forbidden topics; reply in the guest's language; never invent prices or dishes) with EN/RW/FR fallback replies. LangGraph `model ⇄ tools` loop with a model-call budget (default 5); pending calls at the budget get error results + fallback reply. Grounding check flags reply prices no tool returned (`price_not_from_tools:N`). Menu index / `localize` / `selectionProblem` moved to `@resto/shared` for reuse.
+  - Decision: no separate intent-router node — the model routes by choosing tools.
+  - Verified: 31 more ai tests (tool search/filters/proposals/handoff, turn loop incl. budget, refusal, grounding flags).
+- 2026-12-04 — **Phase 2 · `ai` API module** (`/api/v1/ai`). Guest: `GET/POST /guest/chat` (guest cookie; POST 20/min/IP; per-session message limit from `AiConfig.maxMessagesPerSession`, default 30 → 429 `AI_LIMIT_REACHED`; one turn at a time per session → 409 `AI_BUSY`; off/no provider/failed turn → 503 `AI_UNAVAILABLE`, nothing stored). Each conversation freezes its system prompt + prompt version; every message row logs provider, model, tokens, tool calls, flags. `requestWaiter` raises a deduplicated `AI_HANDOFF` assistance request to the assigned waiter (waiter screen shows the reason). Manager/owner: `GET/PUT /config` (featured dishes validated), `GET /conversations` (cursor paging, flagged/handoff counts), `GET /conversations/:id`. Migration `ai_assistant_logging` (additive). AI is on only when restaurant `features.aiAssistant` && `AiConfig.enabled` && a provider key is set.
+  - Verified: api 332 tests (+21 ai); Prisma repository checked by hand against the local DB.
+- 2026-12-04 — **Phase 2 · Guest chat + admin AI screens** (`apps/web`). Guest: "Ask" button in the bottom bar (only when AI is on) opens a chat sheet — suggestion chips, pending "Thinking…", aria-live log, remaining-message hint, handoff notice, mapped errors (limit/busy/rate-limited/session ended); cart proposals render as cards the guest confirms ("Add to order" / "Remove"), re-checked against the live menu and cart, applied once per session. Admin: `/admin/ai` (on/off, provider status, persona, tone, languages, upsell rules, featured dishes ≤20, forbidden topics, message limit) and `/admin/ai/conversations` (+ detail: every message, tool call and result, flags, tokens, prompt version). Nav + overview links. Strings in EN/RW/FR (RW/FR drafts).
+  - Verified: typecheck, lint, format, web tests 24 (+proposal state/apply), production build.
+  - Not verified: live LLM replies (no keys), browser walk-through of the new screens, real phones; no e2e for chat yet (needs a fake provider in the e2e stack).
 
 ## In Progress
 
@@ -75,7 +86,11 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Phase 1 sign-off:**
   - Native-speaker review of the RW and FR drafts (all new strings are drafts).
   - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.
-- Then Phase 2 (AI assistant) — blocked on the LLM provider decision.
+- **Phase 2 sign-off:**
+  - Put `GROQ_API_KEY` and `ANTHROPIC_API_KEY` in `.env`, run `pnpm --filter @resto/ai smoke`, then try the chat on the demo table in EN/RW/FR and review the logs at `/admin/ai/conversations`.
+  - Native review of RW/FR chat strings, admin AI strings and the prompt's fallback replies.
+  - Push `phase-2/ai-assistant` and open the PR.
+  - Optional: chat e2e with a fake provider.
 
 ## Open Questions
 
@@ -83,7 +98,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 - **Placeholders** — not yet confirmed:
   - **Business:** product tagline `[Tagline to confirm]`; company/brand name behind RestaurantOS AI; whether `amanahsolution.com` (mentioned in the brief) is our company domain.
-  - **Integrations:** `[Payment gateway to confirm]` (MTN MoMo / Airtel Money via which aggregator?), `[LLM provider to confirm]`, `[Monitoring tools to confirm]`.
+  - **Integrations:** `[Payment gateway to confirm]` (MTN MoMo / Airtel Money via which aggregator?), `[Monitoring tools to confirm]`.
   - **Pricing:** installation fee and monthly fee amounts — not decided.
 - **Pilot restaurant** — none identified yet; needed for Phase 4.
 - **Legal** — privacy notice for guests (phone numbers, chat logs) and service agreement for restaurants; Rwanda data-protection requirements to check.
@@ -96,7 +111,6 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 ### Decisions pending
 
-- **LLM:** OpenAI vs Groq (cost, latency, Kinyarwanda quality).
 - **Payments:** pay-first or pay-after as the default mode.
 - **Hosting:** VPS provider, how many restaurants per VPS, domain pattern (`<slug>.ourdomain` vs restaurant's own domain).
 - **Defaults chosen during setup** (override if needed): pnpm + Turborepo, Tailwind v4, next-intl, TanStack Query, Vitest + Playwright, Caddy, Sentry, cuid ids, money as integer.
@@ -112,6 +126,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Rejoining after close:** opening the table link again after staff closed the session starts a new session (anyone with the printed code can order). Rotating the QR code is the mitigation. Acceptable?
 - **Confirmations:** cancel/close/delete use the browser's confirm box for now; fine for the pilot?
 - **Managers cancelling later orders:** the state machine lets managers cancel PREPARING/READY/SERVED orders, but no screen offers it yet (kitchen screen only rejects PLACED/ACCEPTED). Add to an admin orders view?
+- **AI limits:** 30 guest messages per session (configurable per restaurant) and 20 chat messages/min per IP. Confirm once real usage and LLM costs are known.
+- **Chat logs retention:** conversations are kept indefinitely; decide a retention period (privacy notice).
 - **Integration tests against Postgres:** add a DB-backed test job (e.g. a throwaway database in CI) for repositories?
 
 ## Architecture Decisions
@@ -123,6 +139,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - 2026-12-02: No design file — neutral base theme with per-restaurant brand token overrides (user decision).
 - 2026-12-02: Unconfirmed facts are bracketed placeholders.
 - 2026-12-04: Sockets are receive-only and authenticated by the REST cookies; REST stays the source of truth (refetch on every connect, no event replay).
+- 2026-12-04: LLM — Groq primary, Claude Haiku 5.5 (effort low) as per-request backup; provider SDKs only inside `packages/ai/src/providers/`.
+- 2026-12-04: AI agent proposes cart changes; the guest confirms them in the UI (cart stays client-side). No separate intent-router node.
 - 2026-12-04: No separate `kitchen` API module in Phase 1 — the kitchen screen uses the `orders` and `menu` APIs.
 
 ## Session Notes

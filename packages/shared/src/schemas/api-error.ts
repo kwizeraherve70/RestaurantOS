@@ -22,6 +22,12 @@ export const API_ERROR_CODES = {
   /** An item or option in the order is sold out or no longer on the menu; details name it. */
   itemUnavailable: 'ITEM_UNAVAILABLE',
   rateLimited: 'RATE_LIMITED',
+  /** The assistant is switched off, has no provider key, or every provider failed. */
+  aiUnavailable: 'AI_UNAVAILABLE',
+  /** The table session used up its assistant messages. */
+  aiLimitReached: 'AI_LIMIT_REACHED',
+  /** The assistant is still answering the previous message of this conversation. */
+  aiBusy: 'AI_BUSY',
   internal: 'INTERNAL_ERROR',
 } as const;
 

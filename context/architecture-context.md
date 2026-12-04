@@ -13,7 +13,7 @@
 | Realtime | Socket.IO | Order, kitchen, waiter and menu events |
 | ORM / DB | Prisma + PostgreSQL | One database per restaurant instance |
 | Jobs | Redis + BullMQ | Payment webhooks, notifications, reports, reconciliation |
-| AI | LangGraph (JS) + OpenAI or Groq | Dining assistant, provider-agnostic `LlmProvider` |
+| AI | LangGraph (JS) + Groq (primary) and Anthropic Claude (backup) | Dining assistant, provider-agnostic `LlmProvider` |
 | Validation | Zod (`packages/shared`) | Shared schemas for API input and forms |
 | Testing | Vitest (unit/integration), Playwright (e2e) | |
 | Linting | ESLint + Prettier | |
@@ -83,7 +83,7 @@ Import aliases: `@/` → `apps/*/src/`; packages imported as `@resto/db`, `@rest
 | `kitchen` | queue, stations, priorities — *not a separate module yet*: in Phase 1 the kitchen screen uses the `orders` API (`GET /orders?status=…`, `POST /orders/:id/status`) and `menu` availability; split it out when per-line/station control is needed |
 | `service` | assistance requests (call waiter / bill / help), waiter acknowledge/resolve |
 | `payments` | `PaymentProvider` adapters, webhooks, reconciliation |
-| `ai` | chat endpoint, conversation log, AI config |
+| `ai` | guest chat, conversation log + review, AI config; raises `AI_HANDOFF` assistance requests through `service` |
 | `analytics` | sales and operations aggregates |
 
 ## Data Model
@@ -119,6 +119,7 @@ New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode`
 | `/[locale]/kitchen`, `/[locale]/kitchen/availability` | Kitchen queue (New · Preparing · Ready); sold-out switches | kitchen, manager, owner |
 | `/[locale]/waiter` | Waiter dashboard | waiter, manager, owner |
 | `/[locale]/admin`, `/admin/menu`, `/admin/tables` | Admin overview; menu + options editor; tables, waiter assignment, QR codes | manager, owner |
+| `/[locale]/admin/ai`, `/admin/ai/conversations[/:id]` | AI assistant settings; conversation log review (tool calls, flags, tokens) | manager, owner |
 
 API is served under `/api/v1/*`; sockets under `/socket.io` (no trailing slash; `addTrailingSlash: false` on both ends). In dev, Next.js rewrites both to the API; in Docker, Caddy does.
 
@@ -156,6 +157,11 @@ QR codes encode `<origin>/t/<qrToken>` without a locale, so the guest's browser 
 | `GET /service/requests` — open + acknowledged requests of tables still seated | waiter, manager, owner |
 | `POST /service/requests/:id/acknowledge` (OPEN → ACKNOWLEDGED), `POST /service/requests/:id/resolve` (OPEN/ACKNOWLEDGED → RESOLVED) — compare-and-set, 409 if already moved; records `handledBy` | waiter, manager, owner |
 
+| `GET /ai/guest/chat` — `{ enabled, conversationId, messages, remainingMessages }` (guest-visible messages only) | guest cookie |
+| `POST /ai/guest/chat` `{ message (≤500), locale, cart }` — one assistant turn; returns new messages (with cart proposals), `handoff`, `remainingMessages`. 503 `AI_UNAVAILABLE` (off / no provider / turn failed — nothing stored), 429 `AI_LIMIT_REACHED`, 409 `AI_BUSY` (a turn is already running for the session) | guest cookie, rate-limited 20/min/IP |
+| `GET /ai/config`, `PUT /ai/config` — persona, tone, languages, upsell rules, featured dish ids (must exist), forbidden topics, `maxMessagesPerSession`; response also lists configured providers in order | manager, owner |
+| `GET /ai/conversations?limit&before` (newest first, cursor = `lastMessageAt`, counts of guest messages / flagged / handoffs), `GET /ai/conversations/:id` (full log incl. tool rows) | manager, owner |
+
 Assistance events: `assistance.requested`, `assistance.acknowledged`, `assistance.resolved` (full request) → waiter room, `admin`, `table:{sessionId}`.
 
 `POST /tables/:id/close-session` returns 409 (`details.unfinishedOrders`) while the session has orders that are not `COMPLETED` or `CANCELLED`.
@@ -186,9 +192,19 @@ Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events
 
 ## External Services
 
-- LLM provider — OpenAI or Groq; status: [LLM provider to confirm].
+- LLM providers — **Groq** (primary, `groq-sdk`, default model `openai/gpt-oss-120b`) and **Anthropic Claude** (backup, `@anthropic-ai/sdk`, `claude-haiku-5-5` at effort `low`); decided 2026-12-04. Env: `LLM_PRIMARY`, `GROQ_API_KEY`, `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`, `LLM_TIMEOUT_MS`. Both keys → primary with the other as per-request backup on any provider error (not on aborts); one key → that provider alone; none → assistant off. Adapters keep Claude's raw content blocks (thinking signatures) and replay them unchanged; histories are append-only.
 - Payments — first mobile money gateway: [Payment gateway to confirm]; cash/pay-at-table works without it.
 - Error tracking (Sentry) and uptime monitoring — [Monitoring tools to confirm].
+
+## Dining Assistant
+
+`packages/ai`, called by `apps/api/src/modules/ai`.
+
+- `providers/` — `LlmProvider` + Groq/Anthropic adapters + fallback (only place provider SDKs are imported). `tools/` — `searchMenu`, `getItemDetails`, `getRecommendations`, `viewCart`, `addToCart`, `removeFromCart`, `requestWaiter`, over an injected `AssistantContext` (menu, pricing, cart, featured ids, `requestWaiter` callback). `prompts/` — versioned system prompts (`assistant.v1`). `agent/` — LangGraph `model ⇄ tools` loop (`runAssistantTurn`) with a model-call budget, plus the grounding check.
+- No separate intent-router node: the model routes by choosing tools.
+- Cart tools return proposals (`CartProposal` in `@resto/shared`); the guest app shows them as cards and changes its client-side cart only when the guest confirms.
+- Each `AiConversation` stores the system prompt and prompt version it started with (frozen, so history replays stay valid); every `AiMessage` stores provider, model, tokens, tool calls/results and `flags` (`price_not_from_tools:N`, `fallback_reply`, `step_limit`).
+- The assistant is on only when `features.aiAssistant` (restaurant config) && `AiConfig.enabled` && a provider is configured.
 
 ## Invariants
 

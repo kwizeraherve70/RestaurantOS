@@ -1,11 +1,16 @@
 import { createServer } from 'node:http';
 
+import { createLlmProvider } from '@resto/ai';
+import type { LlmProviderName } from '@resto/ai';
 import { createPrismaClient } from '@resto/db';
 
 import { createApp } from '@/app';
 import { loadEnv } from '@/config/env';
+import { llmSettingsFromEnv } from '@/config/llm';
 import { loadRestaurantConfig } from '@/config/restaurant-config';
 import { createLogger } from '@/lib/logger';
+import { createAiRepository } from '@/modules/ai/ai.repository';
+import { createAiService } from '@/modules/ai/ai.service';
 import { createAuthRepository } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuRepository } from '@/modules/menu/menu.repository';
@@ -70,6 +75,34 @@ async function main(): Promise<void> {
     publisher,
   });
 
+  const llmSettings = llmSettingsFromEnv(env);
+  const llmProvider = createLlmProvider(llmSettings, {
+    onFallback: (error, from, to) =>
+      logger.warn(
+        { err: error, status: error.status, from: from.label, to: to.label },
+        'LLM primary failed; using backup',
+      ),
+  });
+  const providerOrder = (
+    [llmSettings.primary, llmSettings.primary === 'groq' ? 'anthropic' : 'groq'] as const
+  ).filter((name): name is LlmProviderName => Boolean(llmSettings[name]));
+  logger.info({ llm: llmProvider?.label ?? 'off' }, 'AI assistant provider');
+
+  const aiService = createAiService({
+    repository: createAiRepository(prisma),
+    provider: llmProvider,
+    providerOrder,
+    menu: menuService,
+    pricing: restaurantService,
+    handoff: serviceService,
+    restaurant: {
+      name: restaurantConfig.name,
+      currency: restaurantConfig.currency,
+      featureEnabled: restaurantConfig.features.aiAssistant,
+    },
+    logger,
+  });
+
   const app = createApp({
     restaurantConfig,
     authService,
@@ -78,6 +111,7 @@ async function main(): Promise<void> {
     ordersService,
     serviceService,
     restaurantService,
+    aiService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },

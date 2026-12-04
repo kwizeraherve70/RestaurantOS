@@ -4,7 +4,9 @@
     "label": "Sections admin",
     "overview": "Aperçu",
     "menu": "Menu",
-    "tables": "Tables et codes QR"
+    "tables": "Tables et codes QR",
+    "ai": "Assistant IA",
+    "aiConversations": "Conversations IA"
   },
   "overview": {
     "title": "Aujourd’hui",
@@ -29,6 +31,10 @@
       "waiter": {
         "title": "Écran service",
         "body": "Demandes, commandes prêtes et tables."
+      },
+      "ai": {
+        "title": "Assistant IA",
+        "body": "Personnalité, langues, suggestions et relecture des conversations."
       }
     }
   },
@@ -111,5 +117,71 @@
     "qrAlt": "Code QR de la table {label}",
     "qrHelp": "Imprimez-le et placez-le sur la table. Les clients le scannent pour voir le menu et commander.",
     "download": "Télécharger le PNG"
+  },
+  "ai": {
+    "title": "Assistant IA",
+    "reviewLink": "Relire les conversations",
+    "enabled": "Assistant activé pour les clients",
+    "noProvider": "Aucune clé de fournisseur IA n’est configurée sur cette installation : les clients ne peuvent pas utiliser l’assistant. Demandez à votre prestataire technique d’ajouter GROQ_API_KEY ou ANTHROPIC_API_KEY.",
+    "providerWithBackup": "Répond avec {primary} ; {backup} prend le relais en cas de panne.",
+    "providerSingle": "Répond avec {primary}.",
+    "providers": {
+      "groq": "Groq",
+      "anthropic": "Claude (Anthropic)"
+    },
+    "personality": "Personnalité",
+    "persona": "Qui est l’assistant",
+    "personaPlaceholder": "ex. Ama, l’hôte du restaurant",
+    "tone": "Ton",
+    "tonePlaceholder": "ex. chaleureux, bref et serviable",
+    "languages": "Langues de réponse autorisées",
+    "languagesHelp": "Le client est servi dans la langue de son application si elle est cochée, sinon dans la première langue cochée.",
+    "languagesRequired": "Cochez au moins une langue.",
+    "suggestions": "Suggestions",
+    "upsellRules": "Que suggérer",
+    "upsellPlaceholder": "ex. Proposer un jus frais avec chaque plat principal.",
+    "featured": "Plats mis en avant",
+    "featuredHelp": "Recommandés en premier quand un client demande des idées. {count} sur {max} choisis.",
+    "hiddenDish": "masqué aux clients",
+    "limits": "Limites",
+    "forbiddenTopics": "Sujets à éviter (un par ligne)",
+    "forbiddenPlaceholder": "ex. politique",
+    "maxMessages": "Messages client par visite de table",
+    "maxMessagesInvalid": "Saisissez un nombre de 1 à {max}.",
+    "appliesToNew": "Les changements s’appliquent aux nouvelles conversations ; celles en cours gardent leurs réglages.",
+    "save": "Enregistrer",
+    "saved": "Enregistré."
+  },
+  "aiReview": {
+    "title": "Conversations IA",
+    "subtitle": "Chaque conversation client avec l’assistant, y compris ce qu’il a consulté. Les réponses signalées méritent un coup d’œil.",
+    "flaggedOnly": "Signalées uniquement",
+    "empty": "Aucune conversation pour l’instant.",
+    "emptyFlagged": "Aucune conversation signalée.",
+    "lastMessage": "Dernier message",
+    "table": "Table",
+    "language": "Langue",
+    "messages": "Messages client",
+    "notes": "Remarques",
+    "open": "Ouvrir",
+    "flagged": "{count, plural, one {# réponse signalée} other {# réponses signalées}}",
+    "handoffs": "{count, plural, one {Serveur appelé} other {Serveur appelé # fois}}",
+    "loadOlder": "Charger des conversations plus anciennes",
+    "back": "← Toutes les conversations",
+    "notFound": "Cette conversation n’existe plus.",
+    "detailTitle": "Conversation — table {table}",
+    "promptVersion": "prompt {version}",
+    "tokens": "{input} tokens en entrée / {output} en sortie",
+    "roleGuest": "Client",
+    "roleAssistant": "Assistant",
+    "toolCall": "A consulté : {name}",
+    "toolResult": "Résultat de {name}",
+    "toolError": "Erreur",
+    "proposals": "Modifications de commande proposées : {list}",
+    "flags": {
+      "priceNotFromTools": "Prix {amount} absent des outils du menu",
+      "fallbackReply": "Réponse standard (pas de réponse de l’IA)",
+      "stepLimit": "Arrêté : trop d’étapes"
+    }
   }
 }

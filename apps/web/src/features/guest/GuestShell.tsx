@@ -1,12 +1,15 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { Button } from '@/components/ui/Button';
+import { AssistantChat } from '@/features/chat/AssistantChat';
 import { Link, usePathname } from '@/i18n/navigation';
+import { api, queryKeys } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 
 import { AssistanceSheet } from './AssistanceSheet';
@@ -26,6 +29,15 @@ export function GuestShell({ children, bottomBar }: GuestShellProps) {
   const restaurant = useRestaurant();
   const pathname = usePathname();
   const [assistanceOpen, setAssistanceOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  // Only tells us whether to offer the assistant; the chat sheet refetches when opened.
+  const chat = useQuery({
+    queryKey: queryKeys.guestChat,
+    queryFn: api.ai.chatState,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const assistantOn = chat.data?.enabled === true;
   useGuestRealtime();
   const base = `/t/${qrToken}`;
   const tabs = [
@@ -74,12 +86,25 @@ export function GuestShell({ children, bottomBar }: GuestShellProps) {
         </div>
       </header>
       <main className="flex-1 px-4 py-5">{children}</main>
-      {bottomBar ? (
-        <div className="sticky bottom-0 border-t border-line bg-surface-raised/95 px-4 py-3 backdrop-blur">
-          {bottomBar}
+      {bottomBar || assistantOn ? (
+        <div className="sticky bottom-0 flex items-stretch gap-2 border-t border-line bg-surface-raised/95 px-4 py-3 backdrop-blur">
+          {assistantOn ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              aria-label={t('chat.openLabel')}
+              aria-haspopup="dialog"
+              className={bottomBar ? 'shrink-0' : 'flex-1'}
+              onClick={() => setChatOpen(true)}
+            >
+              {bottomBar ? t('chat.openShort') : t('chat.open')}
+            </Button>
+          ) : null}
+          {bottomBar ? <div className="min-w-0 flex-1">{bottomBar}</div> : null}
         </div>
       ) : null}
       <AssistanceSheet open={assistanceOpen} onClose={() => setAssistanceOpen(false)} />
+      {assistantOn ? <AssistantChat open={chatOpen} onClose={() => setChatOpen(false)} /> : null}
     </div>
   );
 }

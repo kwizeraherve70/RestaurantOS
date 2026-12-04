@@ -8,6 +8,9 @@ import type { RestaurantConfig } from '@resto/shared';
 
 import type { Logger } from '@/lib/logger';
 import { createErrorHandler, notFoundHandler } from '@/middleware/error-handler';
+import { createAiRouter } from '@/modules/ai/ai.router';
+import type { AiRouterOptions } from '@/modules/ai/ai.router';
+import type { AiService } from '@/modules/ai/ai.service';
 import { createAuthRouter } from '@/modules/auth/auth.router';
 import type { AuthRouterOptions } from '@/modules/auth/auth.router';
 import type { AuthService } from '@/modules/auth/auth.service';
@@ -35,6 +38,7 @@ export interface AppDependencies {
   ordersService: OrdersService;
   serviceService: ServiceService;
   restaurantService: RestaurantService;
+  aiService: AiService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
@@ -44,6 +48,7 @@ export interface AppDependencies {
   guestRateLimit?: TablesRouterOptions['guestRateLimit'];
   placeOrderRateLimit?: OrdersRouterOptions['placeOrderRateLimit'];
   assistanceRateLimit?: ServiceRouterOptions['assistanceRateLimit'];
+  chatRateLimit?: AiRouterOptions['chatRateLimit'];
 }
 
 export const API_PREFIX = '/api/v1';
@@ -112,6 +117,16 @@ export function createApp(deps: AppDependencies): Express {
       authService: deps.authService,
       tablesService: deps.tablesService,
       assistanceRateLimit: deps.assistanceRateLimit,
+    }),
+  );
+
+  app.use(
+    `${API_PREFIX}/ai`,
+    createAiRouter({
+      aiService: deps.aiService,
+      authService: deps.authService,
+      tablesService: deps.tablesService,
+      chatRateLimit: deps.chatRateLimit,
     }),
   );
 
