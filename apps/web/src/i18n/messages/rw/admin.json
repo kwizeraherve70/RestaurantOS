@@ -6,7 +6,8 @@
     "menu": "Menu",
     "tables": "Ameza na kode za QR",
     "ai": "Umufasha wa AI",
-    "aiConversations": "Ibiganiro bya AI"
+    "aiConversations": "Ibiganiro bya AI",
+    "payments": "Ubwishyu"
   },
   "overview": {
     "title": "Uyu munsi",
@@ -35,6 +36,10 @@
       "ai": {
         "title": "Umufasha wa AI",
         "body": "Imiterere, indimi, ibyo asaba n’isuzuma ry’ibiganiro."
+      },
+      "payments": {
+        "title": "Ubwishyu",
+        "body": "Amafaranga mu ntoki, mobile money, ikarita n’ubwishyu bwo kuri interineti; gusubiza no kugenzura."
       }
     }
   },
@@ -183,5 +188,77 @@
       "fallbackReply": "Igisubizo gisanzwe (AI ntiyasubije)",
       "stepLimit": "Byahagaze: intambwe nyinshi cyane"
     }
+  },
+  "payments": {
+    "title": "Ubwishyu",
+    "gatewayOff": "Kwishyura kuri interineti birafunze: abakiriya bishyurira ku meza. Shyira imfunguzo za Dodo Payments muri .env kugira ngo bifunguke.",
+    "period": "Igihe",
+    "periods": {
+      "day": "Amasaha 24 ashize",
+      "week": "Iminsi 7 ishize",
+      "month": "Iminsi 30 ishize"
+    },
+    "status": "Uko bihagaze",
+    "method": "Uburyo",
+    "all": "Byose",
+    "methods": {
+      "CASH": "Amafaranga mu ntoki",
+      "MOBILE_MONEY": "Mobile money",
+      "CARD": "Ikarita (imashini)",
+      "ONLINE": "Kuri interineti"
+    },
+    "statuses": {
+      "PENDING": "Bitegereje",
+      "SUCCEEDED": "Byishyuwe",
+      "FAILED": "Byanze",
+      "CANCELLED": "Byahagaritswe",
+      "REFUNDED": "Byasubijwe"
+    },
+    "totalsTitle": "Ayakiriwe",
+    "total": "Igiteranyo",
+    "count": "{count, plural, one {ubwishyu #} other {ubwishyu #}}",
+    "issuesTitle": "Ibikeneye kurebwa",
+    "noIssues": "Nta kibazo — komande zose zirahura.",
+    "issues": {
+      "PAID_BUT_CANCELLED": "Komande #{number} ({table}) yahagaritswe ariko hishyuwe {amount} — subiza cyangwa uhagarike ubwishyu.",
+      "OVERPAID": "Komande #{number} ({table}) yishyuwe birenze: {amount} kuri fagitire ya {total}.",
+      "COMPLETED_UNPAID": "Komande #{number} ({table}) yarangijwe handitswe {amount} gusa kuri {total}.",
+      "PENDING_TOO_LONG": "Ubwishyu bwo kuri interineti bwa komande #{number} ({table}) buracyategereje.",
+      "REFUND_PENDING": "Gusubiza amafaranga ya komande #{number} ({table}) bitegereje kwemezwa."
+    },
+    "showOrder": "Reba ubwishyu",
+    "checkStatus": "Genzura uko bihagaze",
+    "listTitle": "Ubwishyu",
+    "empty": "Nta bwishyu muri iki gihe.",
+    "columns": {
+      "time": "Isaha",
+      "order": "Komande",
+      "method": "Uburyo",
+      "amount": "Amafaranga",
+      "status": "Uko bihagaze",
+      "by": "Byanditswe na",
+      "actions": "Ibikorwa"
+    },
+    "orderLabel": "#{number} · {table}",
+    "charged": "hakuweho {amount}",
+    "guest": "Umukiriya",
+    "refund": "Subiza",
+    "void": "Hagarika",
+    "refundRequested": "Gusubiza byasabwe",
+    "refundTitle": "Subiza umukiriya {amount}",
+    "voidTitle": "Hagarika ubu bwishyu bwa {amount}",
+    "reason": "Impamvu",
+    "reasonPlaceholder": "Kubera iki? (bibikwa mu bubiko bw’igenzura)",
+    "refundHelp": "Dodo Payments isubiza amafaranga yose ku ikarita y’umukiriya. Bishobora gufata iminsi mike.",
+    "voidHelp": "Koresha ibi iyo ubwishyu bwanditswe ku makosa. Komande yongera kuba itishyuwe.",
+    "filteredByOrder": "Ubwishyu bwa komande imwe.",
+    "clearFilter": "Erekana byose",
+    "failure": {
+      "checkout_failed": "Kwishyura ntibyatangiye",
+      "refund_failed": "Gusubiza byanze"
+    },
+    "reasonRequired": "Andika impamvu.",
+    "showAllIssues": "Erekana byose ({count})",
+    "showFewer": "Erekana bike"
   }
 }

@@ -9,6 +9,7 @@ const LINKS = [
   { href: '/admin', key: 'overview' },
   { href: '/admin/menu', key: 'menu' },
   { href: '/admin/tables', key: 'tables' },
+  { href: '/admin/payments', key: 'payments' },
   { href: '/admin/ai', key: 'ai' },
   { href: '/admin/ai/conversations', key: 'aiConversations' },
 ] as const;

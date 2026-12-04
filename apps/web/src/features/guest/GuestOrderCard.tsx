@@ -7,6 +7,7 @@ import type { Order, OrderStatus } from '@resto/shared';
 
 import { OrderStatusBadge } from '@/components/common/OrderStatusBadge';
 import { Button } from '@/components/ui/Button';
+import { GuestPaymentSection } from '@/features/payments/GuestPaymentSection';
 import { api, queryKeys } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { formatMoney, formatTime } from '@/lib/format';
@@ -106,7 +107,10 @@ export function GuestOrderCard({ order }: GuestOrderCardProps) {
         <span>{formatMoney(order.total, order.currency, locale)}</span>
       </p>
 
-      {order.status === 'PLACED' || order.status === 'PENDING_PAYMENT' ? (
+      <GuestPaymentSection order={order} />
+
+      {(order.status === 'PLACED' || order.status === 'PENDING_PAYMENT') &&
+      order.amountPaid === 0 ? (
         <Button
           variant="ghost"
           size="sm"

@@ -132,5 +132,28 @@
       "unavailable": "Plus disponible",
       "lineGone": "Déjà retiré"
     }
+  },
+  "payment": {
+    "paid": "Payé",
+    "paidPartly": "Payé {paid} · reste {due} à payer",
+    "payOnline": "Payer {amount} en ligne",
+    "redirecting": "Ouverture du paiement sécurisé…",
+    "awaitingPayment": "En attente de votre paiement — la cuisine commence dès qu’il est réglé.",
+    "orPayWaiter": "Vous pouvez aussi payer votre serveur.",
+    "secureNote": "Paiement par carte sur une page sécurisée Dodo Payments. Votre carte peut être débitée en dollars américains.",
+    "errors": {
+      "unavailable": "Le paiement en ligne n’est pas disponible pour le moment. Merci de payer votre serveur.",
+      "paid": "Cette commande est déjà payée.",
+      "generic": "Impossible de lancer le paiement. Réessayez, ou payez votre serveur."
+    },
+    "return": {
+      "SUCCEEDED": "Paiement reçu — merci !",
+      "PENDING": "Confirmation de votre paiement…",
+      "FAILED": "Le paiement n’a pas abouti. Vous pouvez réessayer, ou payer votre serveur.",
+      "CANCELLED": "Le paiement a été annulé. Vous pouvez réessayer, ou payer votre serveur.",
+      "REFUNDED": "Ce paiement a été remboursé.",
+      "unknown": "Impossible de vérifier ce paiement. Si vous avez payé, votre serveur peut le confirmer."
+    },
+    "dismiss": "Fermer"
   }
 }

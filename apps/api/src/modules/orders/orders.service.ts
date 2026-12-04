@@ -331,6 +331,14 @@ export function createOrdersService(options: OrdersServiceOptions): OrdersServic
       if (check === 'forbidden') throw AppError.forbidden(`You cannot move this order to ${to}`);
 
       const cancelling = to === 'CANCELLED';
+      if (cancelling && actor.kind === 'guest' && current.order.amountPaid > 0) {
+        // Money is on it: staff cancel and refund, so it never goes unnoticed.
+        throw new AppError(
+          API_ERROR_CODES.conflict,
+          409,
+          'This order is already paid — ask your waiter to cancel it',
+        );
+      }
       if (cancelling && actor.kind === 'staff' && !input.reason) {
         throw invalid('Give a reason for cancelling');
       }

@@ -12,6 +12,7 @@ import type {
   GuestCheckoutResponse,
   GuestPayment,
   GuestSessionResponse,
+  OrderPaymentsResponse,
   Payment,
   PaymentListResponse,
   ReconciliationResponse,
@@ -66,6 +67,8 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
   const checkoutLimiter = createRateLimit(
     options.checkoutRateLimit ?? { windowMs: 60_000, limit: 20 },
   );
+  // The orders page polls a pending payment every few seconds after the redirect back.
+  const statusLimiter = createRateLimit({ windowMs: 60_000, limit: 60 });
 
   // ─── Guests ─────────────────────────────────────────────────────────────
 
@@ -78,7 +81,7 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
     res.status(201).json(body);
   });
 
-  router.get('/guest/:id', checkoutLimiter, guest, async (req, res) => {
+  router.get('/guest/:id', statusLimiter, guest, async (req, res) => {
     const { id } = idParamsSchema.parse(req.params);
     const body: GuestPayment = await paymentsService.refreshGuestPayment(guestOf(req), id);
     res.json(body);
@@ -88,7 +91,7 @@ export function createPaymentsRouter(options: PaymentsRouterOptions): Router {
 
   router.get('/orders/:orderId', ...floorStaff, async (req, res) => {
     const { orderId } = orderParamsSchema.parse(req.params);
-    const body: { payments: Payment[] } = {
+    const body: OrderPaymentsResponse = {
       payments: await paymentsService.listForOrder(orderId),
     };
     res.json(body);

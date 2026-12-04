@@ -324,6 +324,18 @@ describe('payments recorded by staff', () => {
     ]);
   });
 
+  it('stops guests cancelling an order that has money on it', async () => {
+    const testApp = createTestApp();
+    const { cookie, order } = await placeOrder(testApp);
+    await recordCash(testApp, order.id, 1000);
+    const cancel = await request(testApp.app)
+      .post(`/api/v1/orders/guest/${order.id}/cancel`)
+      .set('Cookie', cookie)
+      .send({});
+    expect(cancel.status).toBe(409);
+    expect(orderOf(testApp, order.id)?.status).toBe('PLACED');
+  });
+
   it('sends a pay-first order to the kitchen when paid in cash', async () => {
     const testApp = payFirstApp();
     const { order } = await placeOrder(testApp);

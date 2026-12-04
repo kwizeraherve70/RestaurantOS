@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { EmptyState } from '@/components/common/EmptyState';
+import { PaymentReturnNotice } from '@/features/payments/PaymentReturnNotice';
 import { Link } from '@/i18n/navigation';
 import { api, queryKeys } from '@/lib/api-client';
 
@@ -16,6 +18,7 @@ export function GuestOrders() {
   const t = useTranslations('customer.orders');
   const tCommon = useTranslations('common');
   const { qrToken } = useGuest();
+  const returnedPayment = useSearchParams().get('payment');
   const orders = useQuery({
     queryKey: queryKeys.guestOrders,
     queryFn: api.orders.listMine,
@@ -28,6 +31,9 @@ export function GuestOrders() {
   return (
     <GuestShell>
       <h1 className="mb-4 font-display text-2xl font-semibold">{t('title')}</h1>
+      {returnedPayment ? (
+        <PaymentReturnNotice key={returnedPayment} paymentId={returnedPayment} />
+      ) : null}
       {orders.isPending ? (
         <p role="status" className="text-ink-muted">
           {tCommon('states.loading')}

@@ -76,6 +76,10 @@ export const guestCheckoutResponseSchema = z.object({
 
 export type GuestCheckoutResponse = z.infer<typeof guestCheckoutResponseSchema>;
 
+export const orderPaymentsResponseSchema = z.object({ payments: z.array(paymentSchema) });
+
+export type OrderPaymentsResponse = z.infer<typeof orderPaymentsResponseSchema>;
+
 export const paymentTotalsSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   count: z.number().int(),

@@ -51,5 +51,23 @@
     "close": "Funga ameza",
     "closeConfirm": "Ufunze ameza {label}? Abakiriya bazongera gusikana kugira ngo batumize.",
     "closeBlocked": "Aya meza aracyafite {count, plural, one {# byatumijwe bitarangiye} other {# byatumijwe bitarangiye}}. Banza ubizane, ubirangize cyangwa ubihagarike."
+  },
+  "payments": {
+    "paid": "Byishyuwe",
+    "due": "{amount} yo kwishyura",
+    "record": "Andika ubwishyu",
+    "dialogTitle": "Andika ubwishyu — komande #{number}",
+    "method": "Uburyo",
+    "methods": {
+      "CASH": "Amafaranga mu ntoki",
+      "MOBILE_MONEY": "Mobile money",
+      "CARD": "Ikarita (imashini)"
+    },
+    "amount": "Amafaranga ({currency})",
+    "amountInvalid": "Andika amafaranga kuva kuri 1 kugeza kuri {max}",
+    "note": "Nimero y’icyemezo (si ngombwa)",
+    "notePlaceholder": "urugero: nimero ya MoMo",
+    "alreadyPaid": "Iyi komande yishyuwe hagati aho.",
+    "recorded": "Ubwishyu bwanditswe"
   }
 }

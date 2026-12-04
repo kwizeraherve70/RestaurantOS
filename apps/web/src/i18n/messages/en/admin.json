@@ -6,7 +6,8 @@
     "menu": "Menu",
     "tables": "Tables & QR codes",
     "ai": "AI assistant",
-    "aiConversations": "AI conversations"
+    "aiConversations": "AI conversations",
+    "payments": "Payments"
   },
   "overview": {
     "title": "Today",
@@ -35,6 +36,10 @@
       "ai": {
         "title": "AI assistant",
         "body": "Personality, languages, suggestions and conversation review."
+      },
+      "payments": {
+        "title": "Payments",
+        "body": "Cash, mobile money, card and online payments; refunds and checks."
       }
     }
   },
@@ -183,5 +188,77 @@
       "fallbackReply": "Standard reply (no answer from the AI)",
       "stepLimit": "Stopped: too many steps"
     }
+  },
+  "payments": {
+    "title": "Payments",
+    "gatewayOff": "Online payment is off: guests pay at the table. Add the Dodo Payments keys to .env to turn it on.",
+    "period": "Period",
+    "periods": {
+      "day": "Last 24 hours",
+      "week": "Last 7 days",
+      "month": "Last 30 days"
+    },
+    "status": "Status",
+    "method": "Method",
+    "all": "All",
+    "methods": {
+      "CASH": "Cash",
+      "MOBILE_MONEY": "Mobile money",
+      "CARD": "Card (terminal)",
+      "ONLINE": "Online"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "SUCCEEDED": "Paid",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "REFUNDED": "Refunded"
+    },
+    "totalsTitle": "Received",
+    "total": "Total",
+    "count": "{count, plural, one {# payment} other {# payments}}",
+    "issuesTitle": "Needs attention",
+    "noIssues": "Nothing to check — every order adds up.",
+    "issues": {
+      "PAID_BUT_CANCELLED": "Order #{number} ({table}) was cancelled but has {amount} paid — refund or void it.",
+      "OVERPAID": "Order #{number} ({table}) is overpaid: {amount} paid for a {total} bill.",
+      "COMPLETED_UNPAID": "Order #{number} ({table}) was completed with only {amount} of {total} recorded.",
+      "PENDING_TOO_LONG": "Online checkout for order #{number} ({table}) is still pending.",
+      "REFUND_PENDING": "Refund for order #{number} ({table}) is waiting for the gateway."
+    },
+    "showOrder": "Show payments",
+    "checkStatus": "Check status",
+    "listTitle": "Payments",
+    "empty": "No payments in this period.",
+    "columns": {
+      "time": "Time",
+      "order": "Order",
+      "method": "Method",
+      "amount": "Amount",
+      "status": "Status",
+      "by": "Recorded by",
+      "actions": "Actions"
+    },
+    "orderLabel": "#{number} · {table}",
+    "charged": "charged {amount}",
+    "guest": "Guest",
+    "refund": "Refund",
+    "void": "Void",
+    "refundRequested": "Refund requested",
+    "refundTitle": "Refund {amount} to the guest",
+    "voidTitle": "Void this {amount} payment",
+    "reason": "Reason",
+    "reasonPlaceholder": "Why? (kept in the audit log)",
+    "refundHelp": "Dodo Payments returns the full amount to the guest’s card. It can take a few days.",
+    "voidHelp": "Use this when a payment was recorded by mistake. The order becomes unpaid again.",
+    "filteredByOrder": "Showing payments for one order.",
+    "clearFilter": "Show all",
+    "failure": {
+      "checkout_failed": "Checkout could not start",
+      "refund_failed": "Refund failed"
+    },
+    "reasonRequired": "Give a reason.",
+    "showAllIssues": "Show all {count}",
+    "showFewer": "Show fewer"
   }
 }

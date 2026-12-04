@@ -33,6 +33,7 @@ export function useWaiterData() {
   const requestChanged = refresh(queryKeys.requests);
   useRealtimeEvent(REALTIME_EVENTS.orderCreated, orderChanged);
   useRealtimeEvent(REALTIME_EVENTS.orderStatusChanged, orderChanged);
+  useRealtimeEvent(REALTIME_EVENTS.paymentUpdated, refresh(queryKeys.orders, queryKeys.payments));
   useRealtimeEvent(REALTIME_EVENTS.assistanceRequested, requestChanged);
   useRealtimeEvent(REALTIME_EVENTS.assistanceAcknowledged, requestChanged);
   useRealtimeEvent(REALTIME_EVENTS.assistanceResolved, requestChanged);

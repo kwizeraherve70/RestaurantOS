@@ -12,6 +12,8 @@ import {
   categorySchema,
   guestChatResponseSchema,
   guestChatStateSchema,
+  guestCheckoutResponseSchema,
+  guestPaymentSchema,
   guestSessionResponseSchema,
   managedTableListResponseSchema,
   managedTableSchema,
@@ -20,8 +22,12 @@ import {
   modifierGroupSchema,
   modifierSchema,
   orderListResponseSchema,
+  orderPaymentsResponseSchema,
   orderSchema,
+  paymentListResponseSchema,
+  paymentSchema,
   publicRestaurantSchema,
+  reconciliationResponseSchema,
   staffListResponseSchema,
   staffTableListResponseSchema,
 } from '@resto/shared';
@@ -35,10 +41,14 @@ import type {
   CreateModifierInput,
   CreateTableInput,
   GuestChatInput,
+  ListPaymentsQuery,
   LoginRequest,
   OrderStatus,
+  PaymentReasonInput,
   PlaceOrderInput,
+  RecordPaymentInput,
   Role,
+  StartCheckoutInput,
   UpdateAiConfigInput,
   UpdateCategoryInput,
   UpdateMenuItemInput,
@@ -243,6 +253,35 @@ export const api = {
     getConversation: (conversationId: string) =>
       request(`/ai/conversations/${id(conversationId)}`, aiConversationDetailSchema),
   },
+
+  payments: {
+    /** Opens the gateway's checkout for what the order still owes. */
+    startCheckout: (input: StartCheckoutInput) =>
+      request('/payments/guest/checkout', guestCheckoutResponseSchema, {
+        method: 'POST',
+        body: input,
+      }),
+    /** Re-checks one of the guest's payments with the gateway (after the redirect back). */
+    guestStatus: (paymentId: string) =>
+      request(`/payments/guest/${id(paymentId)}`, guestPaymentSchema),
+    forOrder: (orderId: string) =>
+      request(`/payments/orders/${id(orderId)}`, orderPaymentsResponseSchema),
+    record: (orderId: string, input: RecordPaymentInput) =>
+      request(`/payments/orders/${id(orderId)}`, paymentSchema, { method: 'POST', body: input }),
+    list: (query: Partial<Omit<ListPaymentsQuery, 'limit'>> = {}) => {
+      const params = new URLSearchParams(
+        Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])),
+      ).toString();
+      return request(params ? `/payments?${params}` : '/payments', paymentListResponseSchema);
+    },
+    reconciliation: () => request('/payments/reconciliation', reconciliationResponseSchema),
+    sync: (paymentId: string) =>
+      request(`/payments/${id(paymentId)}/sync`, paymentSchema, { method: 'POST' }),
+    void: (paymentId: string, input: PaymentReasonInput) =>
+      request(`/payments/${id(paymentId)}/void`, paymentSchema, { method: 'POST', body: input }),
+    refund: (paymentId: string, input: PaymentReasonInput) =>
+      request(`/payments/${id(paymentId)}/refund`, paymentSchema, { method: 'POST', body: input }),
+  },
 };
 
 /** Query keys, so mutations and socket events invalidate the right caches. */
@@ -261,4 +300,10 @@ export const queryKeys = {
   aiConversations: ['ai', 'conversations'] as const,
   aiConversation: (conversationId: string) => ['ai', 'conversations', conversationId] as const,
   staff: (role?: Role) => ['staff', role ?? 'all'] as const,
+  /** Prefix of every payments query; invalidate this on `payment.updated`. */
+  payments: ['payments'] as const,
+  paymentList: (filters: object) => ['payments', 'list', filters] as const,
+  reconciliation: ['payments', 'reconciliation'] as const,
+  orderPayments: (orderId: string) => ['payments', 'order', orderId] as const,
+  guestPayment: (paymentId: string) => ['payments', 'guest', paymentId] as const,
 };

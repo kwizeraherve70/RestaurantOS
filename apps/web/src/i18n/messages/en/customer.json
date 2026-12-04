@@ -132,5 +132,28 @@
       "unavailable": "No longer available",
       "lineGone": "Already removed"
     }
+  },
+  "payment": {
+    "paid": "Paid",
+    "paidPartly": "Paid {paid} · {due} left to pay",
+    "payOnline": "Pay {amount} online",
+    "redirecting": "Opening secure payment…",
+    "awaitingPayment": "Waiting for your payment — the kitchen starts as soon as it’s paid.",
+    "orPayWaiter": "You can also pay your waiter.",
+    "secureNote": "Card payment on a secure Dodo Payments page. Your card may be charged in US dollars.",
+    "errors": {
+      "unavailable": "Online payment isn’t available right now. Please pay your waiter.",
+      "paid": "This order is already paid.",
+      "generic": "We couldn’t start the payment. Try again, or pay your waiter."
+    },
+    "return": {
+      "SUCCEEDED": "Payment received — thank you!",
+      "PENDING": "Confirming your payment…",
+      "FAILED": "The payment didn’t go through. You can try again, or pay your waiter.",
+      "CANCELLED": "The payment was cancelled. You can try again, or pay your waiter.",
+      "REFUNDED": "This payment was refunded.",
+      "unknown": "We couldn’t check this payment. If you paid, your waiter can confirm it."
+    },
+    "dismiss": "Dismiss"
   }
 }
