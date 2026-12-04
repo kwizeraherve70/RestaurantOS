@@ -53,6 +53,13 @@ services:
       RESTAURANT_CONFIG_PATH: /app/packages/db/seed/demo-bistro/config.json
       SEED_DEMO: 'true'
       SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:?set SEED_STAFF_PASSWORD in .env}
+      # AI assistant (optional; empty keys = assistant off)
+      LLM_PRIMARY: ${LLM_PRIMARY:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_EFFORT: ${ANTHROPIC_EFFORT:-low}
     depends_on:
       postgres:
         condition: service_healthy

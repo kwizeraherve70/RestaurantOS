@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Start Phase 2 (AI assistant) once the LLM provider is chosen; Phase 1 translation review and device testing run alongside.
+- Phase 2 (AI assistant): Groq primary + Claude Haiku 5.5 backup. Building unit by unit; Phase 1 translation review and device testing run alongside.
 
 ## Roadmap
 
@@ -16,7 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
 | 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Done (merged PR #1) — translation review + device testing open | — |
-| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | — | LLM provider |
+| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | In progress — provider layer done | API keys in `.env` |
 | 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
 | 5 · Analytics & polish | Sales, top items, peak hours, AOV, AI conversion insights, printable QR stands, installs #2–3 | — | — |
@@ -65,6 +65,9 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Fixed: Caddy matched `/socket.io/*` but the socket path is `/socket.io` (no trailing slash), so live traffic went via Next.js's rewrite by accident; now matched directly to the API (checked with the web container stopped).
   - Fixed: the API entrypoint ran `pnpm`, which corepack downloaded on every fresh container start (~2 min, needs internet); it now calls the Prisma CLI directly — healthy in ~16 s.
   - Known, not fixed: api/worker images are ~1.8 GB (whole workspace incl. dev deps; a `pnpm deploy --prod` stage would shrink them — Phase 4 provisioning); no favicon yet (404).
+- 2026-12-04 — **Phase 2 · LLM provider layer** (`packages/ai`). Decision: Groq primary, Anthropic Claude Haiku 5.5 backup (user). Provider-neutral `LlmProvider` (messages, tool calls, stop reasons incl. `refusal`, usage); Groq adapter (`groq-sdk` 1.6.0, OpenAI-style tools; malformed tool JSON → provider error); Anthropic adapter (`@anthropic-ai/sdk` 1.16.0; adaptive thinking left on, `effort` low, no sampling params, prompt caching, raw blocks replayed unchanged for the same model, tool results of a turn grouped, tool ids sanitised); fallback provider (per request, provider errors only); `createLlmProvider` (both → chain, one → alone, none → `null`). API env + `llmSettingsFromEnv`; `.env.example`, turbo pass-through, compose, Dockerfile manifest copy. `pnpm --filter @resto/ai smoke` makes one live call per configured provider.
+  - Verified: typecheck, lint, build, format; tests ai 13 (message conversion both ways, replay rules, request params, refusal, error mapping incl. aborts, fallback paths, factory), api 311 (+3 env mapping).
+  - Not verified: live calls — no keys in `.env` yet (run the smoke command once they are). Docker image not rebuilt.
 
 ## In Progress
 
@@ -75,7 +78,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Phase 1 sign-off:**
   - Native-speaker review of the RW and FR drafts (all new strings are drafts).
   - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.
-- Then Phase 2 (AI assistant) — blocked on the LLM provider decision.
+- **Phase 2 next units:** (1) agent: menu/cart/handoff tools over injected services (zod in/out, grounding tests) + LangGraph graph + versioned prompts; (2) `ai` API module: chat endpoint, conversation logging, `AiConfig`, per-session message limit, rate limit, AI_HANDOFF requests; (3) guest chat UI with confirm-before-adding cart proposals; (4) admin AI config + conversation review screens.
+- Put `GROQ_API_KEY` and `ANTHROPIC_API_KEY` in `.env`, then run `pnpm --filter @resto/ai smoke`.
 
 ## Open Questions
 
@@ -83,7 +87,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 - **Placeholders** — not yet confirmed:
   - **Business:** product tagline `[Tagline to confirm]`; company/brand name behind RestaurantOS AI; whether `amanahsolution.com` (mentioned in the brief) is our company domain.
-  - **Integrations:** `[Payment gateway to confirm]` (MTN MoMo / Airtel Money via which aggregator?), `[LLM provider to confirm]`, `[Monitoring tools to confirm]`.
+  - **Integrations:** `[Payment gateway to confirm]` (MTN MoMo / Airtel Money via which aggregator?), `[Monitoring tools to confirm]`.
   - **Pricing:** installation fee and monthly fee amounts — not decided.
 - **Pilot restaurant** — none identified yet; needed for Phase 4.
 - **Legal** — privacy notice for guests (phone numbers, chat logs) and service agreement for restaurants; Rwanda data-protection requirements to check.
@@ -96,7 +100,6 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 ### Decisions pending
 
-- **LLM:** OpenAI vs Groq (cost, latency, Kinyarwanda quality).
 - **Payments:** pay-first or pay-after as the default mode.
 - **Hosting:** VPS provider, how many restaurants per VPS, domain pattern (`<slug>.ourdomain` vs restaurant's own domain).
 - **Defaults chosen during setup** (override if needed): pnpm + Turborepo, Tailwind v4, next-intl, TanStack Query, Vitest + Playwright, Caddy, Sentry, cuid ids, money as integer.
@@ -123,6 +126,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - 2026-12-02: No design file — neutral base theme with per-restaurant brand token overrides (user decision).
 - 2026-12-02: Unconfirmed facts are bracketed placeholders.
 - 2026-12-04: Sockets are receive-only and authenticated by the REST cookies; REST stays the source of truth (refetch on every connect, no event replay).
+- 2026-12-04: LLM — Groq primary, Claude Haiku 5.5 (effort low) as per-request backup; provider SDKs only inside `packages/ai/src/providers/`.
 - 2026-12-04: No separate `kitchen` API module in Phase 1 — the kitchen screen uses the `orders` and `menu` APIs.
 
 ## Session Notes

@@ -13,7 +13,7 @@
 | Realtime | Socket.IO | Order, kitchen, waiter and menu events |
 | ORM / DB | Prisma + PostgreSQL | One database per restaurant instance |
 | Jobs | Redis + BullMQ | Payment webhooks, notifications, reports, reconciliation |
-| AI | LangGraph (JS) + OpenAI or Groq | Dining assistant, provider-agnostic `LlmProvider` |
+| AI | LangGraph (JS) + Groq (primary) and Anthropic Claude (backup) | Dining assistant, provider-agnostic `LlmProvider` |
 | Validation | Zod (`packages/shared`) | Shared schemas for API input and forms |
 | Testing | Vitest (unit/integration), Playwright (e2e) | |
 | Linting | ESLint + Prettier | |
@@ -186,7 +186,7 @@ Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events
 
 ## External Services
 
-- LLM provider — OpenAI or Groq; status: [LLM provider to confirm].
+- LLM providers — **Groq** (primary, `groq-sdk`, default model `openai/gpt-oss-120b`) and **Anthropic Claude** (backup, `@anthropic-ai/sdk`, `claude-haiku-5-5` at effort `low`); decided 2026-12-04. Env: `LLM_PRIMARY`, `GROQ_API_KEY`, `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`, `LLM_TIMEOUT_MS`. Both keys → primary with the other as per-request backup on any provider error (not on aborts); one key → that provider alone; none → assistant off. Adapters keep Claude's raw content blocks (thinking signatures) and replay them unchanged; histories are append-only.
 - Payments — first mobile money gateway: [Payment gateway to confirm]; cash/pay-at-table works without it.
 - Error tracking (Sentry) and uptime monitoring — [Monitoring tools to confirm].
 
