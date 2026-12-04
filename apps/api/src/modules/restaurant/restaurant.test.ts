@@ -19,18 +19,30 @@ describe('GET /restaurant', () => {
       timezone: 'Africa/Kigali',
       locales: { default: 'en', enabled: ['en', 'rw', 'fr'] },
       paymentMode: 'PAY_AFTER',
+      onlinePayments: false,
       pricing: { taxRateBps: 1800, serviceChargeBps: 1000, pricesIncludeTax: false },
     });
   });
 
-  it('reports pay-first only when online payments are on', async () => {
+  it('reports pay-first only when online payments are on and a gateway is set up', async () => {
     const off = createTestApp({ paymentMode: 'PAY_FIRST', onlinePayments: false });
     expect((await request(off.app).get('/api/v1/restaurant')).body).toMatchObject({
       paymentMode: 'PAY_AFTER',
+      onlinePayments: false,
     });
-    const on = createTestApp({ paymentMode: 'PAY_FIRST', onlinePayments: true });
+    const noGateway = createTestApp({ paymentMode: 'PAY_FIRST', onlinePayments: true });
+    expect((await request(noGateway.app).get('/api/v1/restaurant')).body).toMatchObject({
+      paymentMode: 'PAY_AFTER',
+      onlinePayments: false,
+    });
+    const on = createTestApp({
+      paymentMode: 'PAY_FIRST',
+      onlinePayments: true,
+      paymentGateway: true,
+    });
     expect((await request(on.app).get('/api/v1/restaurant')).body).toMatchObject({
       paymentMode: 'PAY_FIRST',
+      onlinePayments: true,
     });
   });
 });

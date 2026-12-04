@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 1 · Ordering MVP — merged to `main` 2026-12-04** (PR #1, CI green). Still open before the pilot: translation review and real-device testing (see Next Up). Phase 0 foundations are in place (see Completed).
+- **Phase 3 · Payments — built on branch `phase-3/payments`** (not pushed yet). Phase 1 (PR #1) and Phase 2 (PR #2) are merged to `main`; their translation review, device testing and live LLM check are still open (see Next Up).
 
 ## Current Goal
 
-- Phase 2 (AI assistant): built on branch `phase-2/ai-assistant` (not pushed yet). Remaining: add the LLM keys and run the live smoke check, native review of RW/FR drafts, then push + PR. Phase 1 translation review and device testing run alongside.
+- Phase 3 (payments): online payment through **Dodo Payments** (user decision 2026-12-04), plus cash / mobile money / card recorded by waiters. Remaining: a Dodo test-mode account and a real test checkout, then push + PR. ⚠️ Dodo's merchant policy says it supports digital products only and excludes physical goods and in-person services — the live account may be refused (see Open Questions).
 
 ## Roadmap
 
@@ -16,8 +16,8 @@ Update this file whenever the current phase, active feature, or implementation s
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
 | 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Done (merged PR #1) — translation review + device testing open | — |
-| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | Built (branch `phase-2/ai-assistant`) — live LLM check + RW/FR review open | API keys in `.env` |
-| 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
+| 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | Done (merged PR #2) — live LLM check + RW/FR review open | API keys in `.env` |
+| 3 · Payments | Gateway interface + Dodo Payments adapter, signed webhooks, pay-first vs pay-after, staff-recorded cash/MoMo/card, payments view + reconciliation, refunds | Built (branch `phase-3/payments`) — real Dodo test checkout open | Dodo account (test + live), exchange rate |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
 | 5 · Analytics & polish | Sales, top items, peak hours, AOV, AI conversion insights, printable QR stands, installs #2–3 | — | — |
 
@@ -77,6 +77,13 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Verified: typecheck, lint, format, web tests 24 (+proposal state/apply), production build.
   - Not verified: live LLM replies (no keys), browser walk-through of the new screens, real phones; no e2e for chat yet (needs a fake provider in the e2e stack).
 
+- 2026-12-04 — **Phase 3 · Payments** (`apps/api/src/modules/payments`, `apps/web/src/features/payments`). Decision: Dodo Payments (user, after being told Dodo's policy excludes physical goods / in-person services and has no MTN/Airtel mobile money in Rwanda — cards, Apple Pay, Google Pay only).
+  - Gateway: `PaymentGateway` interface (`providers/types.ts`); Dodo adapter (`dodopayments` 2.63.1) opens a checkout session per payment for a one-time "Pay What You Want" product, amount converted from the restaurant currency at a fixed rate (`DODO_EXCHANGE_RATE`, RWF per USD; half-up to cents); our payment id in metadata; SDK retries off (no idempotency key on checkout). Webhooks verified with Standard Webhooks (`webhook-id/-timestamp/-signature`), raw body (router mounted before the JSON parser), stored in `payment_webhook_events` and applied once. Status check via checkout session → payment (used when the guest returns, and by managers). Full refunds.
+  - API: guest `POST /payments/guest/checkout` (reuses an open checkout for 20 min) and `GET /payments/guest/:id`; waiters record CASH / MOBILE_MONEY / CARD (≤ amount due, audited); managers list + per-method totals, reconciliation, sync, void (manual), refund (online, claimed once). `Order.amountPaid` kept in step in the same transaction; a pay-first order goes `PENDING_PAYMENT → PLACED` (system) once fully paid, by any method. A later success wins over a declined attempt; a late failure never undoes a success. Guests cannot cancel an order with money on it. `payment.updated` events → admin, waiter room, table. Additive migration `payments`. Effective online payments = `features.onlinePayments` && gateway fully configured (demo config now has the feature on; without keys nothing changes).
+  - UI: guest order card shows paid / left to pay and "Pay … online" (with a note that the card may be charged in USD); return notice after Dodo sends the guest back (polls 2 min). Waiter order cards show amount due + "Record payment" dialog. `/admin/payments`: totals per method, "Needs attention" (paid-but-cancelled, overpaid, completed unpaid, checkout pending > 30 min, refund pending), payments table with check status / void / refund (reason required). Strings EN/RW/FR (RW/FR drafts).
+  - Verified: api 369 tests (+37: service flows with a fake gateway, real-SDK adapter tests with stubbed HTTP and real Standard Webhooks signatures, currency conversion, env setup); web 24; typecheck, lint, format, production build. Prisma repository checked against the local DB (CAS updates, amountPaid, totals, reconciliation SQL, webhook dedupe). Live stack with a local webhook secret: signed `payment.succeeded` through the Next.js proxy → 200 and order settled; replay ignored; tampered body → 401. Screens checked in Chrome at 375 and 1280 px (EN/RW/FR guest, waiter dialog, admin page; fixed a page overflow and a paid-order cancel button found there).
+  - Not verified: any call to Dodo itself (no account/keys) — checkout creation, real webhook payloads, refunds, and whether RWF-priced bills charge correctly in USD; real devices.
+
 ## In Progress
 
 - None.
@@ -89,8 +96,12 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Phase 2 sign-off:**
   - Put `GROQ_API_KEY` and `ANTHROPIC_API_KEY` in `.env`, run `pnpm --filter @resto/ai smoke`, then try the chat on the demo table in EN/RW/FR and review the logs at `/admin/ai/conversations`.
   - Native review of RW/FR chat strings, admin AI strings and the prompt's fallback replies.
-  - Push `phase-2/ai-assistant` and open the PR.
   - Optional: chat e2e with a fake provider.
+- **Phase 3 sign-off:**
+  - Create a Dodo Payments account (test mode): a one-time product with Pay What You Want on (USD), a webhook endpoint at `<PUBLIC_WEB_URL>/api/v1/payments/webhooks/dodo` subscribed to payment and refund events; put `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PRODUCT_ID`, `DODO_EXCHANGE_RATE`, `PUBLIC_WEB_URL` in `.env`.
+  - Pay a test order with card 4242 4242 4242 4242, then a declined card (4000 0000 0000 0002); refund one from `/admin/payments`.
+  - Ask Dodo whether a restaurant (in-person meals) can use a live account before relying on it.
+  - Native review of RW/FR payment strings. Push `phase-3/payments` and open the PR.
 
 ## Open Questions
 
@@ -98,7 +109,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 
 - **Placeholders** — not yet confirmed:
   - **Business:** product tagline `[Tagline to confirm]`; company/brand name behind RestaurantOS AI; whether `amanahsolution.com` (mentioned in the brief) is our company domain.
-  - **Integrations:** `[Payment gateway to confirm]` (MTN MoMo / Airtel Money via which aggregator?), `[Monitoring tools to confirm]`.
+  - **Integrations:** online payments use Dodo Payments (decided) — but **Dodo's merchant policy excludes physical goods and in-person services**, so a live account for restaurant meals may be refused; and it offers no MTN MoMo / Airtel Money in Rwanda (cards and wallets only, charged in USD). If Dodo refuses, the `PaymentGateway` interface takes another adapter (e.g. a mobile-money aggregator). `[Monitoring tools to confirm]`.
   - **Pricing:** installation fee and monthly fee amounts — not decided.
 - **Pilot restaurant** — none identified yet; needed for Phase 4.
 - **Legal** — privacy notice for guests (phone numbers, chat logs) and service agreement for restaurants; Rwanda data-protection requirements to check.
@@ -112,6 +123,9 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 ### Decisions pending
 
 - **Payments:** pay-first or pay-after as the default mode.
+- **Exchange rate:** Dodo charges in USD at the fixed `DODO_EXCHANGE_RATE`; who sets it and how often? (Dodo may also add tax on top as merchant of record.)
+- **Completing unpaid orders:** waiters can still mark an order COMPLETED without a recorded payment; it is flagged in "Needs attention" instead of blocked. Block it?
+- **Partial / split bills:** payments are per order; paying one bill for several orders of a table is not built yet.
 - **Hosting:** VPS provider, how many restaurants per VPS, domain pattern (`<slug>.ourdomain` vs restaurant's own domain).
 - **Defaults chosen during setup** (override if needed): pnpm + Turborepo, Tailwind v4, next-intl, TanStack Query, Vitest + Playwright, Caddy, Sentry, cuid ids, money as integer.
 - **Guest identity:** anonymous table sessions only, or optional phone number?
@@ -140,6 +154,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - 2026-12-02: Unconfirmed facts are bracketed placeholders.
 - 2026-12-04: Sockets are receive-only and authenticated by the REST cookies; REST stays the source of truth (refetch on every connect, no event replay).
 - 2026-12-04: LLM — Groq primary, Claude Haiku 5.5 (effort low) as per-request backup; provider SDKs only inside `packages/ai/src/providers/`.
+- 2026-12-04: Payments — Dodo Payments for online (user decision, risk noted); webhooks are verified and applied inline in the API (Dodo retries up to 8 times; events stored for dedupe) instead of a BullMQ worker, so realtime events go out from the process that owns Socket.IO. `Order.amountPaid` is denormalised and recomputed in each payment transaction.
 - 2026-12-04: AI agent proposes cart changes; the guest confirms them in the UI (cart stays client-side). No separate intent-router node.
 - 2026-12-04: No separate `kitchen` API module in Phase 1 — the kitchen screen uses the `orders` and `menu` APIs.
 

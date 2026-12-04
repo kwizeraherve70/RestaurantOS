@@ -10,6 +10,7 @@ import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.reposit
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuService } from '@/modules/menu/menu.service';
 import { createOrdersService } from '@/modules/orders/orders.service';
+import { createPaymentsService } from '@/modules/payments/payments.service';
 import { createRestaurantService } from '@/modules/restaurant/restaurant.service';
 import { createServiceService } from '@/modules/service/service.service';
 import { createTablesService } from '@/modules/tables/tables.service';
@@ -18,6 +19,8 @@ import { createRecordingPublisher } from '@/realtime/publisher';
 import { createFakeAiRepository } from './fake-ai-repository';
 import { createFakeMenuRepository } from './fake-menu-repository';
 import { createFakeOrdersRepository } from './fake-orders-repository';
+import { createFakePaymentGateway } from './fake-payment-gateway';
+import { createFakePaymentsRepository } from './fake-payments-repository';
 import { createFakeServiceRepository } from './fake-service-repository';
 import { createFakeTablesRepository, seedFakeTables } from './fake-tables-repository';
 
@@ -90,6 +93,10 @@ export function createTestApp(
     aiFeature?: boolean;
     chatRateLimit?: { windowMs: number; limit: number };
     maxModelCalls?: number;
+    /** Configure the (fake) online payment gateway; default none. */
+    paymentGateway?: boolean;
+    checkoutRateLimit?: { windowMs: number; limit: number };
+    now?: () => Date;
   } = {},
 ) {
   const fake = createFakeAuthRepository(
@@ -121,6 +128,8 @@ export function createTestApp(
     return { label: table?.label ?? '?', assignedWaiterId: table?.assignedWaiterId ?? null };
   });
   const pricing = options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true };
+  const gateway = options.paymentGateway ? createFakePaymentGateway() : null;
+  const onlinePayments = (options.onlinePayments ?? false) && gateway !== null;
   const restaurantService = createRestaurantService(
     { findPricingSettings: async () => pricing },
     {
@@ -131,6 +140,7 @@ export function createTestApp(
         onlinePayments: options.onlinePayments ?? false,
       },
     },
+    { onlinePayments },
   );
   const ordersService = createOrdersService({
     repository: orders.repository,
@@ -139,8 +149,25 @@ export function createTestApp(
     publisher,
     currency: testRestaurantConfig.currency,
     paymentMode: options.paymentMode ?? 'PAY_AFTER',
-    onlinePayments: options.onlinePayments ?? false,
+    onlinePayments,
     now: () => new Date('2026-12-03T12:30:00Z'),
+  });
+  const now = options.now ?? (() => new Date('2026-12-03T12:45:00Z'));
+  const payments = createFakePaymentsRepository({
+    orders: orders.state.orders,
+    waiterOfTable: (tableId) => tables.state.tables.get(tableId)?.assignedWaiterId ?? null,
+    staffName: (id) => fake.users.get(id)?.name ?? '?',
+    now,
+  });
+  const paymentsService = createPaymentsService({
+    repository: payments.repository,
+    orders: ordersService,
+    publisher,
+    gateway: gateway?.gateway ?? null,
+    onlinePaymentsFeature: options.onlinePayments ?? false,
+    publicWebUrl: 'https://bistro.test',
+    logger: pino({ level: 'silent' }),
+    now,
   });
   let qrCounter = 0;
   const tablesService = createTablesService({
@@ -193,6 +220,8 @@ export function createTestApp(
     serviceService,
     restaurantService,
     aiService,
+    paymentsService,
+    checkoutRateLimit: options.checkoutRateLimit,
     chatRateLimit: options.chatRateLimit,
     guestRateLimit: options.guestRateLimit,
     placeOrderRateLimit: options.placeOrderRateLimit,
@@ -214,6 +243,8 @@ export function createTestApp(
     ordersState: orders.state,
     serviceState: service.state,
     aiState: ai.state,
+    paymentsState: payments.state,
+    gatewayState: gateway?.state ?? null,
     tablesService,
     publisher,
   };

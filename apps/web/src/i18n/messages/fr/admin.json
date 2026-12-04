@@ -6,7 +6,8 @@
     "menu": "Menu",
     "tables": "Tables et codes QR",
     "ai": "Assistant IA",
-    "aiConversations": "Conversations IA"
+    "aiConversations": "Conversations IA",
+    "payments": "Paiements"
   },
   "overview": {
     "title": "Aujourd’hui",
@@ -35,6 +36,10 @@
       "ai": {
         "title": "Assistant IA",
         "body": "Personnalité, langues, suggestions et relecture des conversations."
+      },
+      "payments": {
+        "title": "Paiements",
+        "body": "Espèces, mobile money, carte et paiements en ligne ; remboursements et contrôles."
       }
     }
   },
@@ -183,5 +188,77 @@
       "fallbackReply": "Réponse standard (pas de réponse de l’IA)",
       "stepLimit": "Arrêté : trop d’étapes"
     }
+  },
+  "payments": {
+    "title": "Paiements",
+    "gatewayOff": "Paiement en ligne désactivé : les clients paient à table. Ajoutez les clés Dodo Payments dans .env pour l’activer.",
+    "period": "Période",
+    "periods": {
+      "day": "Dernières 24 heures",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours"
+    },
+    "status": "Statut",
+    "method": "Moyen",
+    "all": "Tous",
+    "methods": {
+      "CASH": "Espèces",
+      "MOBILE_MONEY": "Mobile money",
+      "CARD": "Carte (terminal)",
+      "ONLINE": "En ligne"
+    },
+    "statuses": {
+      "PENDING": "En attente",
+      "SUCCEEDED": "Payé",
+      "FAILED": "Échoué",
+      "CANCELLED": "Annulé",
+      "REFUNDED": "Remboursé"
+    },
+    "totalsTitle": "Encaissé",
+    "total": "Total",
+    "count": "{count, plural, one {# paiement} other {# paiements}}",
+    "issuesTitle": "À vérifier",
+    "noIssues": "Rien à vérifier — toutes les commandes concordent.",
+    "issues": {
+      "PAID_BUT_CANCELLED": "La commande n° {number} ({table}) est annulée mais {amount} ont été payés — remboursez ou annulez le paiement.",
+      "OVERPAID": "La commande n° {number} ({table}) est trop payée : {amount} pour une note de {total}.",
+      "COMPLETED_UNPAID": "La commande n° {number} ({table}) a été terminée avec seulement {amount} sur {total} enregistrés.",
+      "PENDING_TOO_LONG": "Le paiement en ligne de la commande n° {number} ({table}) est toujours en attente.",
+      "REFUND_PENDING": "Le remboursement de la commande n° {number} ({table}) attend la confirmation de la passerelle."
+    },
+    "showOrder": "Voir les paiements",
+    "checkStatus": "Vérifier le statut",
+    "listTitle": "Paiements",
+    "empty": "Aucun paiement sur cette période.",
+    "columns": {
+      "time": "Heure",
+      "order": "Commande",
+      "method": "Moyen",
+      "amount": "Montant",
+      "status": "Statut",
+      "by": "Enregistré par",
+      "actions": "Actions"
+    },
+    "orderLabel": "n° {number} · {table}",
+    "charged": "débité {amount}",
+    "guest": "Client",
+    "refund": "Rembourser",
+    "void": "Annuler",
+    "refundRequested": "Remboursement demandé",
+    "refundTitle": "Rembourser {amount} au client",
+    "voidTitle": "Annuler ce paiement de {amount}",
+    "reason": "Motif",
+    "reasonPlaceholder": "Pourquoi ? (conservé dans le journal d’audit)",
+    "refundHelp": "Dodo Payments rembourse le montant total sur la carte du client. Cela peut prendre quelques jours.",
+    "voidHelp": "À utiliser quand un paiement a été enregistré par erreur. La commande redevient impayée.",
+    "filteredByOrder": "Paiements d’une seule commande.",
+    "clearFilter": "Tout afficher",
+    "failure": {
+      "checkout_failed": "Le paiement n’a pas pu démarrer",
+      "refund_failed": "Échec du remboursement"
+    },
+    "reasonRequired": "Indiquez un motif.",
+    "showAllIssues": "Tout afficher ({count})",
+    "showFewer": "Afficher moins"
   }
 }

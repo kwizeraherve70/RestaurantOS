@@ -70,7 +70,7 @@ export function AiConversationList() {
       {shown.length === 0 ? (
         <EmptyState title={flaggedOnly ? t('emptyFlagged') : t('empty')} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface-raised">
+        <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface-raised">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-ink-muted">
               <tr>

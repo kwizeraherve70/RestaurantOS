@@ -51,5 +51,23 @@
     "close": "Close table",
     "closeConfirm": "Close table {label}? Guests will need to scan again to order.",
     "closeBlocked": "This table still has {count, plural, one {# unfinished order} other {# unfinished orders}}. Serve and complete or cancel them first."
+  },
+  "payments": {
+    "paid": "Paid",
+    "due": "{amount} to pay",
+    "record": "Record payment",
+    "dialogTitle": "Record payment — order #{number}",
+    "method": "Method",
+    "methods": {
+      "CASH": "Cash",
+      "MOBILE_MONEY": "Mobile money",
+      "CARD": "Card (terminal)"
+    },
+    "amount": "Amount ({currency})",
+    "amountInvalid": "Enter an amount from 1 to {max}",
+    "note": "Reference (optional)",
+    "notePlaceholder": "e.g. MoMo transaction ID",
+    "alreadyPaid": "This order was paid meanwhile.",
+    "recorded": "Payment recorded"
   }
 }

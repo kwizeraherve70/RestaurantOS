@@ -7,6 +7,7 @@ import { createPrismaClient } from '@resto/db';
 import { createApp } from '@/app';
 import { loadEnv } from '@/config/env';
 import { llmSettingsFromEnv } from '@/config/llm';
+import { paymentGatewayFromEnv } from '@/config/payments';
 import { loadRestaurantConfig } from '@/config/restaurant-config';
 import { createLogger } from '@/lib/logger';
 import { createAiRepository } from '@/modules/ai/ai.repository';
@@ -17,6 +18,8 @@ import { createMenuRepository } from '@/modules/menu/menu.repository';
 import { createMenuService } from '@/modules/menu/menu.service';
 import { createOrdersRepository } from '@/modules/orders/orders.repository';
 import { createOrdersService } from '@/modules/orders/orders.service';
+import { createPaymentsRepository } from '@/modules/payments/payments.repository';
+import { createPaymentsService } from '@/modules/payments/payments.service';
 import { createRestaurantRepository } from '@/modules/restaurant/restaurant.repository';
 import { createRestaurantService } from '@/modules/restaurant/restaurant.service';
 import { createTablesRepository } from '@/modules/tables/tables.repository';
@@ -51,9 +54,15 @@ async function main(): Promise<void> {
     currency: restaurantConfig.currency,
   });
 
+  const payments = paymentGatewayFromEnv(env, restaurantConfig.currency);
+  if (payments.problem) logger.warn(payments.problem);
+  const onlinePayments = restaurantConfig.features.onlinePayments && payments.gateway !== null;
+  logger.info({ gateway: payments.gateway?.id ?? 'none', onlinePayments }, 'Payment gateway');
+
   const restaurantService = createRestaurantService(
     createRestaurantRepository(prisma),
     restaurantConfig,
+    { onlinePayments },
   );
   const ordersService = createOrdersService({
     repository: createOrdersRepository(prisma),
@@ -62,7 +71,16 @@ async function main(): Promise<void> {
     publisher,
     currency: restaurantConfig.currency,
     paymentMode: restaurantConfig.ordering.paymentMode,
-    onlinePayments: restaurantConfig.features.onlinePayments,
+    onlinePayments,
+  });
+  const paymentsService = createPaymentsService({
+    repository: createPaymentsRepository(prisma),
+    orders: ordersService,
+    publisher,
+    gateway: payments.gateway,
+    onlinePaymentsFeature: restaurantConfig.features.onlinePayments,
+    publicWebUrl: env.PUBLIC_WEB_URL,
+    logger,
   });
   const tablesService = createTablesService({
     repository: createTablesRepository(prisma),
@@ -112,6 +130,7 @@ async function main(): Promise<void> {
     serviceService,
     restaurantService,
     aiService,
+    paymentsService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },

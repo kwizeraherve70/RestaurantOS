@@ -59,6 +59,13 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+  CARD
+  ONLINE
+}
+
 enum AssistanceRequestType {
   CALL_WAITER
   BILL
@@ -118,6 +125,7 @@ model User {
   assignedTables    Table[]
   handledAssistance AssistanceRequest[]
   auditLogs         AuditLog[]
+  recordedPayments  Payment[]
 
   @@map("users")
 }
@@ -284,6 +292,8 @@ model Order {
   completedAt         DateTime?
   cancelledAt         DateTime?
   cancelReason        String?
+  /// Sum of SUCCEEDED payments; kept in step by the payments service in the same transaction.
+  amountPaid          Int         @default(0)
   createdAt           DateTime    @default(now())
   updatedAt           DateTime    @updatedAt
 
@@ -325,22 +335,53 @@ model OrderItem {
 
 /// No card data is ever stored. Webhooks are idempotent by providerRef.
 model Payment {
-  id          String        @id @default(cuid())
-  orderId     String
-  /// e.g. "cash", "pay_at_table", or a gateway adapter id.
-  provider    String
-  providerRef String?       @unique
-  amount      Int
-  currency    String
-  status      PaymentStatus @default(PENDING)
-  paidAt      DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  orderId           String
+  /// "manual" for payments staff record, or a gateway adapter id ("dodo").
+  provider          String
+  method            PaymentMethod @default(CASH)
+  /// The gateway's payment id (idempotency key for webhooks).
+  providerRef       String?       @unique
+  /// The gateway's checkout session id.
+  providerSessionId String?       @unique
+  checkoutUrl       String?
+  /// Amount owed, in the order's currency.
+  amount            Int
+  currency          String
+  /// What the gateway was asked to charge, when its currency differs (smallest unit).
+  chargeAmount      Int?
+  chargeCurrency    String?
+  status            PaymentStatus @default(PENDING)
+  note              String?
+  failureReason     String?
+  recordedById      String?
+  paidAt            DateTime?
+  cancelledAt       DateTime?
+  refundRef         String?       @unique
+  refundRequestedAt DateTime?
+  refundedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  recordedBy User? @relation(fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+  @@index([status, createdAt])
   @@map("payments")
+}
+
+/// Every gateway webhook delivery, keyed by its id, so a retried delivery is applied once.
+model PaymentWebhookEvent {
+  id          String    @id
+  provider    String
+  type        String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  error       String?
+
+  @@map("payment_webhook_events")
 }
 
 // ─── Service ──────────────────────────────────────────────────────────────

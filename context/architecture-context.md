@@ -12,7 +12,7 @@
 | Backend | Node.js + Express (TypeScript) | REST API — all business logic lives here |
 | Realtime | Socket.IO | Order, kitchen, waiter and menu events |
 | ORM / DB | Prisma + PostgreSQL | One database per restaurant instance |
-| Jobs | Redis + BullMQ | Payment webhooks, notifications, reports, reconciliation |
+| Jobs | Redis + BullMQ | Notifications, reports (payment webhooks are handled inline by the API) |
 | AI | LangGraph (JS) + Groq (primary) and Anthropic Claude (backup) | Dining assistant, provider-agnostic `LlmProvider` |
 | Validation | Zod (`packages/shared`) | Shared schemas for API input and forms |
 | Testing | Vitest (unit/integration), Playwright (e2e) | |
@@ -82,7 +82,7 @@ Import aliases: `@/` → `apps/*/src/`; packages imported as `@resto/db`, `@rest
 | `orders` | order lifecycle and status machine |
 | `kitchen` | queue, stations, priorities — *not a separate module yet*: in Phase 1 the kitchen screen uses the `orders` API (`GET /orders?status=…`, `POST /orders/:id/status`) and `menu` availability; split it out when per-line/station control is needed |
 | `service` | assistance requests (call waiter / bill / help), waiter acknowledge/resolve |
-| `payments` | `PaymentProvider` adapters, webhooks, reconciliation |
+| `payments` | `PaymentGateway` adapters (Dodo Payments), signed webhooks, staff-recorded payments, refunds, reconciliation |
 | `ai` | guest chat, conversation log + review, AI config; raises `AI_HANDOFF` assistance requests through `service` |
 | `analytics` | sales and operations aggregates |
 
@@ -106,7 +106,7 @@ Who may make each transition (`apps/api/src/modules/orders/order-state-machine.t
 
 No step may be skipped; `COMPLETED` and `CANCELLED` are final. Staff must give a reason to cancel; every cancellation writes `order.cancelled` to `AuditLog`. Transitions are compare-and-set on the current status, so of two simultaneous identical updates one gets 409. Order lines follow the order (`PREPARING`/`READY`/`SERVED`/`CANCELLED`) until the kitchen module adds per-line control.
 
-New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode` is `PAY_FIRST` **and** `features.onlinePayments` is on (without a gateway, pay-first falls back to paying at the table). Prices, names and chosen options are snapshotted on `OrderItem`; totals come from `calculateOrderTotals` in `packages/shared/src/pricing.ts` (service charge and tax both on the subtotal, half-up rounding to whole units, tax-inclusive prices report but do not add tax), using the `Restaurant` row's `taxRateBps`, `serviceChargeBps`, `pricesIncludeTax`.
+New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode` is `PAY_FIRST` **and** online payments are effectively on (`features.onlinePayments` and a fully configured gateway; otherwise pay-first falls back to paying at the table). The payments service moves a `PENDING_PAYMENT` order to `PLACED` (as `system`) once `amountPaid ≥ total`, whatever the method. Guests cannot cancel an order with `amountPaid > 0`. Prices, names and chosen options are snapshotted on `OrderItem`; totals come from `calculateOrderTotals` in `packages/shared/src/pricing.ts` (service charge and tax both on the subtotal, half-up rounding to whole units, tax-inclusive prices report but do not add tax), using the `Restaurant` row's `taxRateBps`, `serviceChargeBps`, `pricesIncludeTax`.
 
 ## Routing Model
 
@@ -157,6 +157,14 @@ QR codes encode `<origin>/t/<qrToken>` without a locale, so the guest's browser 
 | `GET /service/requests` — open + acknowledged requests of tables still seated | waiter, manager, owner |
 | `POST /service/requests/:id/acknowledge` (OPEN → ACKNOWLEDGED), `POST /service/requests/:id/resolve` (OPEN/ACKNOWLEDGED → RESOLVED) — compare-and-set, 409 if already moved; records `handledBy` | waiter, manager, owner |
 
+| `POST /payments/guest/checkout` `{ orderId, returnPath }` — opens (or reuses for 20 min) a gateway checkout for the amount due; `returnPath` must be `/<locale>/t/<qrToken>/orders`; 503 `PAYMENT_UNAVAILABLE`, 409 `NOTHING_TO_PAY` | guest cookie, rate-limited 20/min/IP |
+| `GET /payments/guest/:id` — re-checks a pending online payment with the gateway | guest cookie, 60/min/IP |
+| `POST /payments/webhooks/dodo` — raw body, Standard Webhooks signature (401 otherwise); each `webhook-id` applied once | gateway |
+| `GET /payments/orders/:orderId`, `POST /payments/orders/:orderId` `{ method: CASH \| MOBILE_MONEY \| CARD, amount ≤ due, note? }` | waiter, manager, owner |
+| `GET /payments?status&method&orderId&from&to&limit` (default last 24 h; per-method totals of succeeded payments), `GET /payments/reconciliation`, `POST /payments/:id/sync`, `POST /payments/:id/void` `{ reason }` (manual only), `POST /payments/:id/refund` `{ reason }` (online only, full) | manager, owner |
+
+Payment events: `payment.updated` (full payment) → `admin`, waiter room, `table:{sessionId}`.
+
 | `GET /ai/guest/chat` — `{ enabled, conversationId, messages, remainingMessages }` (guest-visible messages only) | guest cookie |
 | `POST /ai/guest/chat` `{ message (≤500), locale, cart }` — one assistant turn; returns new messages (with cart proposals), `handoff`, `remainingMessages`. 503 `AI_UNAVAILABLE` (off / no provider / turn failed — nothing stored), 429 `AI_LIMIT_REACHED`, 409 `AI_BUSY` (a turn is already running for the session) | guest cookie, rate-limited 20/min/IP |
 | `GET /ai/config`, `PUT /ai/config` — persona, tone, languages, upsell rules, featured dish ids (must exist), forbidden topics, `maxMessagesPerSession`; response also lists configured providers in order | manager, owner |
@@ -193,7 +201,7 @@ Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events
 ## External Services
 
 - LLM providers — **Groq** (primary, `groq-sdk`, default model `openai/gpt-oss-120b`) and **Anthropic Claude** (backup, `@anthropic-ai/sdk`, `claude-haiku-5-5` at effort `low`); decided 2026-12-04. Env: `LLM_PRIMARY`, `GROQ_API_KEY`, `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`, `LLM_TIMEOUT_MS`. Both keys → primary with the other as per-request backup on any provider error (not on aborts); one key → that provider alone; none → assistant off. Adapters keep Claude's raw content blocks (thinking signatures) and replay them unchanged; histories are append-only.
-- Payments — first mobile money gateway: [Payment gateway to confirm]; cash/pay-at-table works without it.
+- Payments — **Dodo Payments** (merchant of record; `dodopayments` SDK, only imported in `modules/payments/providers/`). Hosted checkout for a one-time "Pay What You Want" product in USD; bills converted at the fixed `DODO_EXCHANGE_RATE`. Env: `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PAYMENTS_ENVIRONMENT` (test_mode default), `DODO_PRODUCT_ID`, `DODO_CHARGE_CURRENCY`, `DODO_EXCHANGE_RATE`, `PUBLIC_WEB_URL`. Missing any → online payment off, pay at the table. Caveat: Dodo's policy covers digital products only (see progress tracker). Cash, mobile money and card terminals are recorded by staff.
 - Error tracking (Sentry) and uptime monitoring — [Monitoring tools to confirm].
 
 ## Dining Assistant
@@ -212,7 +220,7 @@ Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events
 2. One codebase; restaurant differences come from `restaurants/<slug>/config.json` and feature flags, never from forks or `if (slug === …)` code.
 3. The AI may only state menu items, prices and availability returned by its tools; cart changes it proposes require user confirmation.
 4. Order status changes go through the `orders` service state machine only.
-5. Payment webhooks are idempotent by `providerRef`; no card data is ever stored.
+5. Payment webhooks are verified, stored by delivery id and applied once (status changes are compare-and-set; a success is never undone by a late failure); no card data is ever stored.
 6. Prisma migrations are backward-compatible so instances can be upgraded one at a time.
 7. No hardcoded user-facing text; brand colours only through tokens.
 8. Unconfirmed facts stay bracketed placeholders until confirmed.

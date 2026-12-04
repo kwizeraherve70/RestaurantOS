@@ -2,8 +2,9 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 
-import { API_ERROR_CODES } from '@resto/shared';
+import { API_ERROR_CODES, orderBalance } from '@resto/shared';
 import type { Order, OrderStatus } from '@resto/shared';
 
 import { EmptyState } from '@/components/common/EmptyState';
@@ -12,6 +13,8 @@ import { Button } from '@/components/ui/Button';
 import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { formatMoney, minutesSince } from '@/lib/format';
 import { localize } from '@/lib/localize';
+
+import { RecordPaymentDialog } from './RecordPaymentDialog';
 
 /** What the waiter does next; other statuses are in the kitchen's hands. */
 const NEXT: Partial<Record<OrderStatus, 'SERVED' | 'COMPLETED'>> = {
@@ -36,6 +39,8 @@ export interface OrdersPanelProps {
 
 export function OrdersPanel({ orders, now }: OrdersPanelProps) {
   const t = useTranslations('waiter.orders');
+  const tPay = useTranslations('waiter.payments');
+  const [paying, setPaying] = useState<Order | null>(null);
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -105,6 +110,22 @@ export function OrdersPanel({ orders, now }: OrdersPanelProps) {
                   </li>
                 ))}
               </ul>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                {orderBalance(order) === 0 ? (
+                  <span className="font-semibold text-status-ready">{tPay('paid')}</span>
+                ) : (
+                  <>
+                    <span className="tabular-nums">
+                      {tPay('due', {
+                        amount: formatMoney(orderBalance(order), order.currency, locale),
+                      })}
+                    </span>
+                    <Button variant="ghost" size="sm" onClick={() => setPaying(order)}>
+                      {tPay('record')}
+                    </Button>
+                  </>
+                )}
+              </div>
               {next ? (
                 <Button
                   size="lg"
@@ -121,6 +142,13 @@ export function OrdersPanel({ orders, now }: OrdersPanelProps) {
           );
         })}
       </ul>
+      {paying ? (
+        <RecordPaymentDialog
+          key={paying.id}
+          order={orders.find((order) => order.id === paying.id) ?? paying}
+          onClose={() => setPaying(null)}
+        />
+      ) : null}
     </div>
   );
 }

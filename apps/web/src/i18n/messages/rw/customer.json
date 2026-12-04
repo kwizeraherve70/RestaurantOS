@@ -132,5 +132,28 @@
       "unavailable": "Ntikiboneka",
       "lineGone": "Byamaze gukurwamo"
     }
+  },
+  "payment": {
+    "paid": "Byishyuwe",
+    "paidPartly": "Hishyuwe {paid} · hasigaye {due}",
+    "payOnline": "Ishyura {amount} kuri interineti",
+    "redirecting": "Turafungura urupapuro rwo kwishyura rwizewe…",
+    "awaitingPayment": "Dutegereje ubwishyu bwawe — igikoni gitangira ukimara kwishyura.",
+    "orPayWaiter": "Ushobora no kwishyura umuseriveri wawe.",
+    "secureNote": "Kwishyura ukoresheje ikarita ku rupapuro rwizewe rwa Dodo Payments. Ikarita yawe ishobora gukurwaho amadolari y’Amerika.",
+    "errors": {
+      "unavailable": "Kwishyura kuri interineti ntibishoboka ubu. Ishyura umuseriveri wawe.",
+      "paid": "Iyi komande yarishyuwe.",
+      "generic": "Ntitwashoboye gutangira kwishyura. Ongera ugerageze, cyangwa wishyure umuseriveri."
+    },
+    "return": {
+      "SUCCEEDED": "Twakiriye ubwishyu — murakoze!",
+      "PENDING": "Turimo kwemeza ubwishyu bwawe…",
+      "FAILED": "Kwishyura ntibyakunze. Ongera ugerageze, cyangwa wishyure umuseriveri.",
+      "CANCELLED": "Kwishyura byahagaritswe. Ongera ugerageze, cyangwa wishyure umuseriveri.",
+      "REFUNDED": "Ubu bwishyu bwasubijwe.",
+      "unknown": "Ntitwashoboye kugenzura ubu bwishyu. Niba wishyuye, umuseriveri arabyemeza."
+    },
+    "dismiss": "Funga"
   }
 }

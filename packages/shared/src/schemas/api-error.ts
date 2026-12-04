@@ -28,6 +28,10 @@ export const API_ERROR_CODES = {
   aiLimitReached: 'AI_LIMIT_REACHED',
   /** The assistant is still answering the previous message of this conversation. */
   aiBusy: 'AI_BUSY',
+  /** Online payment is off, not configured, or the gateway failed to start a checkout. */
+  paymentUnavailable: 'PAYMENT_UNAVAILABLE',
+  /** The order has nothing left to pay. */
+  nothingToPay: 'NOTHING_TO_PAY',
   internal: 'INTERNAL_ERROR',
 } as const;
 

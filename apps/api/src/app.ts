@@ -21,6 +21,12 @@ import type { MenuService } from '@/modules/menu/menu.service';
 import { createOrdersRouter } from '@/modules/orders/orders.router';
 import type { OrdersRouterOptions } from '@/modules/orders/orders.router';
 import type { OrdersService } from '@/modules/orders/orders.service';
+import {
+  createPaymentsRouter,
+  createPaymentWebhookRouter,
+} from '@/modules/payments/payments.router';
+import type { PaymentsRouterOptions } from '@/modules/payments/payments.router';
+import type { PaymentsService } from '@/modules/payments/payments.service';
 import { createRestaurantRouter } from '@/modules/restaurant/restaurant.router';
 import type { RestaurantService } from '@/modules/restaurant/restaurant.service';
 import { createServiceRouter } from '@/modules/service/service.router';
@@ -39,6 +45,7 @@ export interface AppDependencies {
   serviceService: ServiceService;
   restaurantService: RestaurantService;
   aiService: AiService;
+  paymentsService: PaymentsService;
   checkDatabase: () => Promise<void>;
   logger: Logger;
   version: string;
@@ -49,6 +56,7 @@ export interface AppDependencies {
   placeOrderRateLimit?: OrdersRouterOptions['placeOrderRateLimit'];
   assistanceRateLimit?: ServiceRouterOptions['assistanceRateLimit'];
   chatRateLimit?: AiRouterOptions['chatRateLimit'];
+  checkoutRateLimit?: PaymentsRouterOptions['checkoutRateLimit'];
 }
 
 export const API_PREFIX = '/api/v1';
@@ -61,6 +69,8 @@ export function createApp(deps: AppDependencies): Express {
 
   app.use(helmet());
   app.use(pinoHttp({ logger: deps.logger }));
+  // Raw body (signatures cover the exact bytes), so before the JSON parser.
+  app.use(`${API_PREFIX}/payments/webhooks`, createPaymentWebhookRouter(deps.paymentsService));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -127,6 +137,16 @@ export function createApp(deps: AppDependencies): Express {
       authService: deps.authService,
       tablesService: deps.tablesService,
       chatRateLimit: deps.chatRateLimit,
+    }),
+  );
+
+  app.use(
+    `${API_PREFIX}/payments`,
+    createPaymentsRouter({
+      paymentsService: deps.paymentsService,
+      authService: deps.authService,
+      tablesService: deps.tablesService,
+      checkoutRateLimit: deps.checkoutRateLimit,
     }),
   );
 
