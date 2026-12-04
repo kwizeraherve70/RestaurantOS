@@ -7,7 +7,9 @@
 :80 {
 	encode zstd gzip
 
-	@api path /api/* /socket.io/*
+	# Socket.IO runs on /socket.io with no trailing slash (addTrailingSlash: false), which
+	# /socket.io/* alone does not match.
+	@api path /api/* /socket.io /socket.io/*
 	handle @api {
 		reverse_proxy api:4000
 	}

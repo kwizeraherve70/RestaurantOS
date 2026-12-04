@@ -4,18 +4,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 1 · Ordering MVP — feature-complete 2026-12-04**, not yet signed off: see "Phase 1 sign-off" under Next Up. Phase 0 foundations are in place (see Completed).
+- **Phase 1 · Ordering MVP — merged to `main` 2026-12-04** (PR #1, CI green). Still open before the pilot: translation review and real-device testing (see Next Up). Phase 0 foundations are in place (see Completed).
 
 ## Current Goal
 
-- Close out Phase 1 (Docker check, translation review, device testing), then start Phase 2 (AI assistant) once the LLM provider is chosen.
+- Start Phase 2 (AI assistant) once the LLM provider is chosen; Phase 1 translation review and device testing run alongside.
 
 ## Roadmap
 
 | Phase | Work | Status | Needs decided / from restaurant |
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
-| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Feature-complete — APIs, realtime and all four screens built; sign-off items open | — |
+| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Done (merged PR #1) — translation review + device testing open | — |
 | 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | — | LLM provider |
 | 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
@@ -51,7 +51,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Admin (`/admin`, `/admin/menu`, `/admin/tables`): overview counts; categories, dishes (EN/RW/FR text, price, station, tags, allergens, photo link, option groups, visibility), option groups and options; tables with zone/seats/waiter/active, QR code view + PNG download, new code, delete.
   - Shared web pieces: `lib/socket.ts`, `RealtimeProvider` (refetch on every connect), `ConnectionIndicator`, UI primitives (see ui-context).
   - Verified: web typecheck, lint, build; web tests 20 (cart store, cart resolution, kitchen columns, money units, i18n keys/placeholders in all locales). Scripted run against the seeded DB through the Next.js proxy: place → accept → prepare → ready (waiter `order.ready`) → bill request → ack/resolve → served → completed → close (guest REST 401, guest socket refused). Headless Chrome walkthrough: guest at 375 px, kitchen at 1920 px, waiter at 375/1280 px, admin at 1280/375 px; a guest order appeared on the kitchen screen without reload and the guest's badge turned "Accepted" ~0.3 s after the kitchen tapped Accept; bill request appeared live on the waiter screen; guest menu and kitchen checked in RW and FR with no missing-message warnings. Fixed from screenshots: switch track layout, doubled required asterisk, QR link font.
-  - Not verified: `docker compose up` of the full stack; real phones/tablets; sound and vibration (headless).
+  - Not verified: real phones/tablets; sound and vibration (headless).
 - 2026-12-04 — **Phase 1 · Playwright e2e** (`apps/web/e2e/order-flow.spec.ts`, `pnpm e2e`). Kitchen, waiter and guest in separate browsers: guest scans a free table's QR and orders → ticket appears on the kitchen board live → Accept / Start / Ready, guest's badge follows each step → waiter gets the ready alert, Mark served (ticket leaves the board) → Paid & done → guest asks for the bill, waiter On my way / Done, guest sees "On the way". No reloads; `afterAll` finishes or cancels the table's orders and closes it.
   - Fixed: guest order heading read "Order #1615:53" (no space before the time) — wrong for screen readers too.
   - Verified: passes against the dev servers in ~21 s; DB left with no unfinished orders or open sessions.
@@ -60,6 +60,12 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Verified locally: every `checks` step; `CI=true pnpm e2e` from a cold start (Playwright started `pnpm dev`) passed in ~39 s.
   - First GitHub run (PR #1) failed: turbo's strict env mode hid `DATABASE_URL` etc. from `prisma generate` and the dev servers (locally the apps read `.env`, masking it), and workflow-wide `NODE_ENV=development` breaks `next build`. Fixed with `globalPassThroughEnv` in turbo.json and `NODE_ENV` scoped to the e2e job; re-verified locally with `.env` removed (checks + e2e pass). Also: Playwright now stops `pnpm dev` with SIGINT — a hard kill left turbo's api/web/worker running on :3000/:4000.
 
+- 2026-12-04 — **Docker check** (`docker compose up`, http://localhost:8080). All three images build, the API migrates + seeds on start, and the Playwright e2e passes against the stack through Caddy (`E2E_BASE_URL=http://localhost:8080`); the kitchen screen holds a real WebSocket via Caddy.
+  - Fixed: image build failed — `prisma generate` needs `DATABASE_URL` (placeholder for that build step only).
+  - Fixed: Caddy matched `/socket.io/*` but the socket path is `/socket.io` (no trailing slash), so live traffic went via Next.js's rewrite by accident; now matched directly to the API (checked with the web container stopped).
+  - Fixed: the API entrypoint ran `pnpm`, which corepack downloaded on every fresh container start (~2 min, needs internet); it now calls the Prisma CLI directly — healthy in ~16 s.
+  - Known, not fixed: api/worker images are ~1.8 GB (whole workspace incl. dev deps; a `pnpm deploy --prod` stage would shrink them — Phase 4 provisioning); no favicon yet (404).
+
 ## In Progress
 
 - None.
@@ -67,8 +73,6 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 ## Next Up
 
 - **Phase 1 sign-off:**
-  - See CI go green on PR #1.
-  - Check `docker compose up` brings up the demo with Caddy routing `/socket.io`.
   - Native-speaker review of the RW and FR drafts (all new strings are drafts).
   - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.
 - Then Phase 2 (AI assistant) — blocked on the LLM provider decision.
