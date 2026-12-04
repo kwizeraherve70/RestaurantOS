@@ -1,9 +1,11 @@
 import bcrypt from 'bcryptjs';
 import { pino } from 'pino';
 
+import type { LlmProvider } from '@resto/ai';
 import type { PaymentMode, PricingSettings, RestaurantConfig, Role } from '@resto/shared';
 
 import { createApp } from '@/app';
+import { createAiService } from '@/modules/ai/ai.service';
 import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuService } from '@/modules/menu/menu.service';
@@ -13,6 +15,7 @@ import { createServiceService } from '@/modules/service/service.service';
 import { createTablesService } from '@/modules/tables/tables.service';
 import { createRecordingPublisher } from '@/realtime/publisher';
 
+import { createFakeAiRepository } from './fake-ai-repository';
 import { createFakeMenuRepository } from './fake-menu-repository';
 import { createFakeOrdersRepository } from './fake-orders-repository';
 import { createFakeServiceRepository } from './fake-service-repository';
@@ -81,6 +84,12 @@ export function createTestApp(
     pricing?: PricingSettings;
     paymentMode?: PaymentMode;
     onlinePayments?: boolean;
+    /** The LLM the assistant uses; omitted = no key configured (assistant off). */
+    llmProvider?: LlmProvider | null;
+    /** Installation-level `features.aiAssistant` (default on when a provider is given). */
+    aiFeature?: boolean;
+    chatRateLimit?: { windowMs: number; limit: number };
+    maxModelCalls?: number;
   } = {},
 ) {
   const fake = createFakeAuthRepository(
@@ -153,6 +162,28 @@ export function createTestApp(
     publisher,
     now: () => new Date('2026-12-03T12:40:00Z'),
   });
+  const ai = createFakeAiRepository({
+    tableOfSession: (sessionId) => {
+      const session = tables.state.sessions.get(sessionId);
+      const table = session ? tables.state.tables.get(session.tableId) : undefined;
+      return table ? { id: table.id, label: table.label } : null;
+    },
+  });
+  const aiService = createAiService({
+    repository: ai.repository,
+    provider: options.llmProvider ?? null,
+    providerOrder: options.llmProvider ? ['groq'] : [],
+    menu: menuService,
+    pricing: restaurantService,
+    handoff: serviceService,
+    restaurant: {
+      name: testRestaurantConfig.name,
+      currency: testRestaurantConfig.currency,
+      featureEnabled: options.aiFeature ?? Boolean(options.llmProvider),
+    },
+    logger: pino({ level: 'silent' }),
+    maxModelCalls: options.maxModelCalls,
+  });
   const app = createApp({
     restaurantConfig: testRestaurantConfig,
     authService,
@@ -161,6 +192,8 @@ export function createTestApp(
     ordersService,
     serviceService,
     restaurantService,
+    aiService,
+    chatRateLimit: options.chatRateLimit,
     guestRateLimit: options.guestRateLimit,
     placeOrderRateLimit: options.placeOrderRateLimit,
     assistanceRateLimit: options.assistanceRateLimit,
@@ -180,6 +213,7 @@ export function createTestApp(
     tablesState: tables.state,
     ordersState: orders.state,
     serviceState: service.state,
+    aiState: ai.state,
     tablesService,
     publisher,
   };
