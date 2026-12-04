@@ -69,7 +69,7 @@
 
 - Unit tests next to the code (`*.test.ts`) with Vitest.
 - Required tests: order state machine, payment webhook idempotency, AI tools (grounding: unknown item → no result), RBAC per route.
-- Playwright e2e for the full flow QR → kitchen → waiter → served on the seeded demo restaurant.
+- Playwright e2e for the full flow QR → kitchen → waiter → served on the seeded demo restaurant: `apps/web/e2e/*.spec.ts`, run with `pnpm e2e` against a migrated, seeded database (starts `pnpm dev` unless `E2E_BASE_URL` points at a running stack; `E2E_CHROME_PATH` uses an installed Chrome). Specs run serially, pick a free table, assert cross-screen changes without reloading, and finish or cancel whatever they created. Each run signs in 3 times — mind the login limit (10 per 15 min per IP).
 
 ## Accessibility
 

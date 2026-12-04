@@ -13,3 +13,5 @@ restaurants/*/.env
 *.log
 .DS_Store
 graphify-out/
+playwright-report/
+test-results/

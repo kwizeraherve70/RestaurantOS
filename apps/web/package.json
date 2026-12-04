@@ -9,7 +9,8 @@
     "start": "next start --port 3000",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@resto/shared": "workspace:*",
@@ -25,6 +26,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@resto/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",

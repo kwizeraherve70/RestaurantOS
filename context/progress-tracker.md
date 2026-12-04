@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Close out Phase 1 (automated e2e test, Docker check, translation review), then start Phase 2 (AI assistant) once the LLM provider is chosen.
+- Close out Phase 1 (Docker check, translation review, device testing), then start Phase 2 (AI assistant) once the LLM provider is chosen.
 
 ## Roadmap
 
@@ -51,7 +51,13 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Admin (`/admin`, `/admin/menu`, `/admin/tables`): overview counts; categories, dishes (EN/RW/FR text, price, station, tags, allergens, photo link, option groups, visibility), option groups and options; tables with zone/seats/waiter/active, QR code view + PNG download, new code, delete.
   - Shared web pieces: `lib/socket.ts`, `RealtimeProvider` (refetch on every connect), `ConnectionIndicator`, UI primitives (see ui-context).
   - Verified: web typecheck, lint, build; web tests 20 (cart store, cart resolution, kitchen columns, money units, i18n keys/placeholders in all locales). Scripted run against the seeded DB through the Next.js proxy: place → accept → prepare → ready (waiter `order.ready`) → bill request → ack/resolve → served → completed → close (guest REST 401, guest socket refused). Headless Chrome walkthrough: guest at 375 px, kitchen at 1920 px, waiter at 375/1280 px, admin at 1280/375 px; a guest order appeared on the kitchen screen without reload and the guest's badge turned "Accepted" ~0.3 s after the kitchen tapped Accept; bill request appeared live on the waiter screen; guest menu and kitchen checked in RW and FR with no missing-message warnings. Fixed from screenshots: switch track layout, doubled required asterisk, QR link font.
-  - Not verified: an automated Playwright e2e in the repo (the run above was a throwaway script); `docker compose up` of the full stack; real phones/tablets; sound and vibration (headless).
+  - Not verified: `docker compose up` of the full stack; real phones/tablets; sound and vibration (headless).
+- 2026-12-04 — **Phase 1 · Playwright e2e** (`apps/web/e2e/order-flow.spec.ts`, `pnpm e2e`). Kitchen, waiter and guest in separate browsers: guest scans a free table's QR and orders → ticket appears on the kitchen board live → Accept / Start / Ready, guest's badge follows each step → waiter gets the ready alert, Mark served (ticket leaves the board) → Paid & done → guest asks for the bill, waiter On my way / Done, guest sees "On the way". No reloads; `afterAll` finishes or cancels the table's orders and closes it.
+  - Fixed: guest order heading read "Order #1615:53" (no space before the time) — wrong for screen readers too.
+  - Verified: passes against the dev servers in ~21 s; DB left with no unfinished orders or open sessions.
+- 2026-12-04 — **CI** (`.github/workflows/ci.yml`, on PRs and pushes to main). Job `checks`: format check, lint, typecheck, test, build. Job `e2e`: Postgres 16 + Redis 7 services on the dev ports, `db:deploy` + `db:seed`, Playwright Chromium, `pnpm e2e` (Playwright starts `pnpm dev`); report + traces uploaded on failure. Throwaway env values in the workflow; no secrets needed.
+  - Prettier-formatted 7 files that failed `format:check` (formatting only, separate commit).
+  - Verified locally: every `checks` step; `CI=true pnpm e2e` from a cold start (Playwright started `pnpm dev`) passed in ~39 s. Not yet run on GitHub (nothing pushed).
 
 ## In Progress
 
@@ -60,7 +66,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 ## Next Up
 
 - **Phase 1 sign-off:**
-  - Add the Playwright e2e test (QR → kitchen → waiter → served on the seeded demo) required by code-standards, and a CI job for it.
+  - See the CI workflow go green on its first push / PR.
   - Check `docker compose up` brings up the demo with Caddy routing `/socket.io`.
   - Native-speaker review of the RW and FR drafts (all new strings are drafts).
   - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.

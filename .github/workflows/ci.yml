@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Throwaway values for the CI database and the fictional Demo Bistro; nothing real.
+env:
+  NODE_ENV: development
+  DATABASE_URL: postgresql://resto:resto@localhost:5442/resto?schema=public
+  REDIS_URL: redis://localhost:6390
+  API_PORT: '4000'
+  JWT_SECRET: ci-only-not-a-secret-0123456789abcdef
+  COOKIE_SECURE: 'false'
+  RESTAURANT_CONFIG_PATH: ../../packages/db/seed/demo-bistro/config.json
+  API_INTERNAL_URL: http://localhost:4000
+  SEED_STAFF_PASSWORD: ci-demo-staff-password
+  QUEUE_PREFIX: resto:ci
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Format, lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    name: E2E (QR → kitchen → waiter → served)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: resto
+          POSTGRES_PASSWORD: resto
+          POSTGRES_DB: resto
+        ports:
+          - 5442:5432
+        options: >-
+          --health-cmd "pg_isready -U resto -d resto"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      - name: Install Playwright Chromium
+        run: pnpm --filter @resto/web exec playwright install --with-deps chromium
+      # Playwright starts `pnpm dev` (api, web, worker) and waits for the login page.
+      - run: pnpm e2e
+        env:
+          CI: 'true'
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7

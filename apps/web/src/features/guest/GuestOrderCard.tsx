@@ -48,7 +48,7 @@ export function GuestOrderCard({ order }: GuestOrderCardProps) {
     <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4">
       <header className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">
-          {t('orderNumber', { number: order.number })}
+          {t('orderNumber', { number: order.number })}{' '}
           <span className="ml-2 text-sm font-normal text-ink-muted">
             {formatTime(new Date(order.createdAt), locale, timeZone)}
           </span>
