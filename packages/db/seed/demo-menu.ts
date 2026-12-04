@@ -34,7 +34,11 @@ export const demoModifierGroups: DemoModifierGroup[] = [
     minSelect: 1,
     maxSelect: 1,
     modifiers: [
-      { id: 'demo_mod_regular', name: { en: 'Regular', rw: 'Isanzwe', fr: 'Normal' }, priceDelta: 0 },
+      {
+        id: 'demo_mod_regular',
+        name: { en: 'Regular', rw: 'Isanzwe', fr: 'Normal' },
+        priceDelta: 0,
+      },
       { id: 'demo_mod_large', name: { en: 'Large', rw: 'Nini', fr: 'Grand' }, priceDelta: 1000 },
     ],
   },
@@ -45,7 +49,11 @@ export const demoModifierGroups: DemoModifierGroup[] = [
     maxSelect: 1,
     modifiers: [
       { id: 'demo_mod_medium', name: { en: 'Medium', rw: 'Hagati', fr: 'À point' }, priceDelta: 0 },
-      { id: 'demo_mod_well', name: { en: 'Well done', rw: 'Bihiye neza', fr: 'Bien cuit' }, priceDelta: 0 },
+      {
+        id: 'demo_mod_well',
+        name: { en: 'Well done', rw: 'Bihiye neza', fr: 'Bien cuit' },
+        priceDelta: 0,
+      },
     ],
   },
 ];
@@ -135,7 +143,11 @@ export const demoMenu: DemoCategory[] = [
     items: [
       {
         id: 'demo_item_passion_juice',
-        name: { en: 'Fresh passion juice', rw: 'Umutobe wa marakuja', fr: 'Jus de fruit de la passion' },
+        name: {
+          en: 'Fresh passion juice',
+          rw: 'Umutobe wa marakuja',
+          fr: 'Jus de fruit de la passion',
+        },
         description: {
           en: 'Freshly pressed passion fruit juice.',
           rw: 'Umutobe mushya wa marakuja.',
