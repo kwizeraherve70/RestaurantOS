@@ -3,5 +3,95 @@
     "title": "Bienvenue",
     "body": "Scannez le code QR sur votre table pour voir le menu et commander.",
     "staffLink": "Connexion du personnel"
+  },
+  "session": {
+    "table": "Table {label}",
+    "invalidTitle": "Ce code de table ne fonctionne pas",
+    "invalidBody": "Demandez de l’aide au personnel ou scannez à nouveau le code sur votre table.",
+    "endedBody": "Cette session de table est terminée.",
+    "startAgain": "Commencer une nouvelle commande"
+  },
+  "nav": {
+    "label": "Sections",
+    "menu": "Menu",
+    "orders": "Mes commandes"
+  },
+  "menu": {
+    "title": "Menu",
+    "empty": "Le menu n’est pas encore disponible.",
+    "categories": "Catégories"
+  },
+  "item": {
+    "required": "Obligatoire",
+    "chooseOne": "Choisissez 1",
+    "chooseBetween": "Choisissez de {min} à {max}",
+    "chooseUpTo": "Jusqu’à {max}",
+    "soldOut": "Épuisé",
+    "allergens": "Allergènes",
+    "notesLabel": "Note pour la cuisine",
+    "notesPlaceholder": "ex. sans oignons",
+    "add": "Ajouter · {price}",
+    "chooseRequired": "Choisissez d’abord les options obligatoires.",
+    "quantity": "Quantité",
+    "decrease": "Moins",
+    "increase": "Plus"
+  },
+  "cart": {
+    "viewCart": "Voir le panier · {count, plural, one {# article} other {# articles}}",
+    "title": "Votre commande",
+    "empty": "Votre panier est vide.",
+    "browseMenu": "Voir le menu",
+    "removedItem": "N’est plus au menu",
+    "remove": "Retirer",
+    "problems": {
+      "unavailable": "Épuisé — retirez-le pour continuer.",
+      "optionUnavailable": "Une option choisie est épuisée — retirez cet article et ajoutez-le à nouveau.",
+      "optionsChanged": "Les options de ce plat ont changé — retirez cet article et ajoutez-le à nouveau."
+    },
+    "orderNotes": "Note pour toute la commande",
+    "orderNotesPlaceholder": "ex. nous sommes pressés",
+    "subtotal": "Sous-total",
+    "serviceCharge": "Frais de service",
+    "tax": "Taxe",
+    "taxIncluded": "Taxe incluse",
+    "total": "Total",
+    "payAtTable": "Vous payez à table après le repas.",
+    "payFirst": "Vous payez avant que la cuisine ne commence.",
+    "unavailableError": "Un article de votre commande vient d’être épuisé. Il est signalé ci-dessus.",
+    "placeOrder": "Envoyer la commande en cuisine",
+    "placing": "Envoi…"
+  },
+  "orders": {
+    "title": "Mes commandes",
+    "empty": "Vous n’avez encore rien commandé.",
+    "browseMenu": "Voir le menu",
+    "orderNumber": "Commande n° {number}",
+    "progress": "Avancement de la commande",
+    "cancelled": "Annulée",
+    "total": "Total",
+    "cancel": "Annuler la commande",
+    "cancelConfirm": "Annuler cette commande ?",
+    "cancelFailed": "Trop tard pour annuler — la cuisine a déjà commencé. Demandez à votre serveur."
+  },
+  "assistance": {
+    "open": "Appeler un serveur",
+    "title": "Comment pouvons-nous aider ?",
+    "noteLabel": "Note (facultatif)",
+    "notePlaceholder": "ex. il nous faut deux chaises de plus",
+    "sent": "Envoyé — un serveur a été prévenu.",
+    "actions": {
+      "CALL_WAITER": "Appeler un serveur",
+      "BILL": "Demander l’addition",
+      "HELP": "J’ai besoin d’aide"
+    },
+    "types": {
+      "CALL_WAITER": "Serveur appelé",
+      "BILL": "Addition demandée",
+      "HELP": "Aide demandée"
+    },
+    "status": {
+      "sent": "Envoyé",
+      "onTheWay": "En route"
+    }
   }
 }

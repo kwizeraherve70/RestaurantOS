@@ -80,8 +80,8 @@ Import aliases: `@/` → `apps/*/src/`; packages imported as `@resto/db`, `@rest
 | `menu` | categories, items, modifier groups, availability |
 | `tables` | tables, zones, QR tokens, waiter assignment, table sessions |
 | `orders` | order lifecycle and status machine |
-| `kitchen` | queue, stations, priorities |
-| `service` | assistance requests, waiter actions |
+| `kitchen` | queue, stations, priorities — *not a separate module yet*: in Phase 1 the kitchen screen uses the `orders` API (`GET /orders?status=…`, `POST /orders/:id/status`) and `menu` availability; split it out when per-line/station control is needed |
+| `service` | assistance requests (call waiter / bill / help), waiter acknowledge/resolve |
 | `payments` | `PaymentProvider` adapters, webhooks, reconciliation |
 | `ai` | chat endpoint, conversation log, AI config |
 | `analytics` | sales and operations aggregates |
@@ -112,14 +112,17 @@ New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode`
 
 | Path | Screen | Auth |
 | --- | --- | --- |
-| `/[locale]/t/[qrToken]` | Customer menu | QR token |
-| `/[locale]/t/[qrToken]/cart`, `/checkout`, `/order/[orderId]` | Cart, checkout, tracking | QR token + session |
+| `/[locale]/t/[qrToken]` | Customer menu (item sheet, cart bar, call waiter) | QR token → joins the table session |
+| `/[locale]/t/[qrToken]/cart` | Cart + checkout (totals from `calculateOrderTotals`, idempotent submit) | guest session |
+| `/[locale]/t/[qrToken]/orders` | Live tracking of the session's orders | guest session |
 | `/[locale]/login` | Staff login | public |
-| `/[locale]/kitchen` | Kitchen dashboard | kitchen, manager, owner |
+| `/[locale]/kitchen`, `/[locale]/kitchen/availability` | Kitchen queue (New · Preparing · Ready); sold-out switches | kitchen, manager, owner |
 | `/[locale]/waiter` | Waiter dashboard | waiter, manager, owner |
-| `/[locale]/admin/*` | Admin dashboard | manager, owner |
+| `/[locale]/admin`, `/admin/menu`, `/admin/tables` | Admin overview; menu + options editor; tables, waiter assignment, QR codes | manager, owner |
 
-API is served under `/api/v1/*`; sockets under `/socket.io`.
+API is served under `/api/v1/*`; sockets under `/socket.io` (no trailing slash; `addTrailingSlash: false` on both ends). In dev, Next.js rewrites both to the API; in Docker, Caddy does.
+
+QR codes encode `<origin>/t/<qrToken>` without a locale, so the guest's browser language is picked.
 
 ### API endpoints (implemented)
 
@@ -127,6 +130,8 @@ API is served under `/api/v1/*`; sockets under `/socket.io`.
 | --- | --- |
 | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | public / public / staff |
 | `GET /health` | public |
+| `GET /restaurant` — name, currency, timezone, locales, effective payment mode, pricing settings | public |
+| `GET /staff?role=` — active staff (id, name, role) for pickers | manager, owner |
 | `GET /menu` — customer view: visible categories + items (sold-out items stay listed with `available: false`), only the modifier groups those items use | public |
 | `GET /menu/manage` — everything, including hidden | kitchen, manager, owner |
 | `PUT /menu/items/:id/availability`, `PUT /menu/modifiers/:id/availability` — body `{ available }` | kitchen, manager, owner |
@@ -146,6 +151,13 @@ API is served under `/api/v1/*`; sockets under `/socket.io`.
 | `GET /orders` — `?status=A,B&tableId&tableSessionId&includeFinished&limit` (default: unfinished, oldest first) | kitchen, waiter, manager, owner |
 | `GET /orders/:id`, `POST /orders/:id/status` `{ status, reason? }` — role rules from the state machine | kitchen, waiter, manager, owner |
 
+| `POST /service/guest/requests` `{ type: CALL_WAITER \| BILL \| HELP, note? }` — 201 new; 200 returns the session's already-active request of that type (no duplicates) | guest cookie, rate-limited 30/min/IP |
+| `GET /service/guest/requests` — own session's requests | guest cookie |
+| `GET /service/requests` — open + acknowledged requests of tables still seated | waiter, manager, owner |
+| `POST /service/requests/:id/acknowledge` (OPEN → ACKNOWLEDGED), `POST /service/requests/:id/resolve` (OPEN/ACKNOWLEDGED → RESOLVED) — compare-and-set, 409 if already moved; records `handledBy` | waiter, manager, owner |
+
+Assistance events: `assistance.requested`, `assistance.acknowledged`, `assistance.resolved` (full request) → waiter room, `admin`, `table:{sessionId}`.
+
 `POST /tables/:id/close-session` returns 409 (`details.unfinishedOrders`) while the session has orders that are not `COMPLETED` or `CANCELLED`.
 
 Order events: `order.created` (full order) → `admin` + `table:{sessionId}` on creation, and → `kitchen` + the waiter room once the order is `PLACED`; `order.status_changed` → `kitchen`, `admin`, waiter room, `table:{sessionId}`; `order.ready` → waiter room. The waiter room is `waiter:{assignedWaiterId}`, or `waiters` when the table has no assigned waiter.
@@ -154,11 +166,17 @@ Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog`
 
 **Guest sessions:** scanning a QR code joins the table's single open `TableSession` (a row lock on the table serialises concurrent scans, so a party always shares one session). The guest gets an anonymous JWT in the httpOnly `resto_guest` cookie (issuer `restaurantos-guest`, audience = restaurant slug, 12 h), issued by the auth service; staff and guest tokens are never interchangeable. `requireGuestSession` re-checks on every request that the session is still OPEN and the table active, so closing a session or deactivating a table cuts guests off immediately. QR tokens are 18 random bytes (base64url, 24 chars); rotating one is audited (`table.qr_rotated`) and only stops the printed code — seated guests keep their session.
 
-Services emit realtime events through the `RealtimePublisher` interface (`apps/api/src/realtime/publisher.ts`), never Socket.IO directly; until the Socket.IO server is wired in, `server.ts` uses `noopPublisher`.
+Services emit realtime events through the `RealtimePublisher` interface (`apps/api/src/realtime/publisher.ts`), never Socket.IO directly. `apps/api/src/realtime/socket-server.ts` provides the Socket.IO implementation.
 
 ## Realtime Model
 
-Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events (names in `packages/shared`): `order.created`, `order.status_changed`, `order.ready`, `assistance.requested`, `assistance.resolved`, `menu.availability_changed`. Clients resync state over REST on reconnect.
+Rooms: `kitchen`, `waiters`, `waiter:{id}`, `table:{sessionId}`, `admin`. Events (names in `packages/shared`): `order.created`, `order.status_changed`, `order.ready`, `assistance.requested`, `assistance.acknowledged`, `assistance.resolved`, `menu.availability_changed`.
+
+- **Auth on connect** (same httpOnly cookies as REST, same origin, no CORS): a valid `resto_session` makes a staff socket; otherwise a valid `resto_guest` whose session is still OPEN makes a guest socket; anything else is refused with `UNAUTHENTICATED`.
+- **Rooms by role:** kitchen → `kitchen`; waiter → `waiters` + `waiter:{id}`; manager/owner → `admin` + `kitchen` + `waiters`; guest → `table:{sessionId}`.
+- **Receive-only:** clients never emit; every action is a REST call.
+- **Resync contract:** events are not replayed. On every (re)connect the web app refetches its queries over REST (`RealtimeProvider`); events only trigger refetches, and screens also poll every 60 s as a safety net.
+- Known limits: a socket keeps its rooms until it reconnects, so a deactivated staff member or a closed guest session stops receiving only after the next reconnect (REST is cut off at once).
 
 ## Internationalization Model
 

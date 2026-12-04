@@ -16,7 +16,10 @@ import { createRestaurantRepository } from '@/modules/restaurant/restaurant.repo
 import { createRestaurantService } from '@/modules/restaurant/restaurant.service';
 import { createTablesRepository } from '@/modules/tables/tables.repository';
 import { createTablesService } from '@/modules/tables/tables.service';
-import { noopPublisher } from '@/realtime/publisher';
+import { createServiceRepository } from '@/modules/service/service.repository';
+import { createServiceService } from '@/modules/service/service.service';
+import type { RealtimePublisher } from '@/realtime/publisher';
+import { createSocketServer } from '@/realtime/socket-server';
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -31,15 +34,22 @@ async function main(): Promise<void> {
     audience: restaurantConfig.slug,
   });
 
-  // TODO(phase-1 realtime unit): replace with the Socket.IO publisher.
-  const publisher = noopPublisher;
+  // Services are built before the HTTP server exists; the Socket.IO publisher is attached
+  // once it does. Nothing publishes before `listen`, so no event is lost.
+  let socketPublisher: RealtimePublisher | null = null;
+  const publisher: RealtimePublisher = {
+    publish: (event, payload, rooms) => socketPublisher?.publish(event, payload, rooms),
+  };
   const menuService = createMenuService({
     repository: createMenuRepository(prisma),
     publisher,
     currency: restaurantConfig.currency,
   });
 
-  const restaurantService = createRestaurantService(createRestaurantRepository(prisma));
+  const restaurantService = createRestaurantService(
+    createRestaurantRepository(prisma),
+    restaurantConfig,
+  );
   const ordersService = createOrdersService({
     repository: createOrdersRepository(prisma),
     menu: menuService,
@@ -55,12 +65,19 @@ async function main(): Promise<void> {
     orders: ordersService,
   });
 
+  const serviceService = createServiceService({
+    repository: createServiceRepository(prisma),
+    publisher,
+  });
+
   const app = createApp({
     restaurantConfig,
     authService,
     menuService,
     tablesService,
     ordersService,
+    serviceService,
+    restaurantService,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },
@@ -71,13 +88,16 @@ async function main(): Promise<void> {
   });
 
   const server = createServer(app);
+  const realtime = createSocketServer(server, { authService, tablesService, logger });
+  socketPublisher = realtime.publisher;
   server.listen(env.API_PORT, () => {
     logger.info({ port: env.API_PORT }, `API ready for ${restaurantConfig.name}`);
   });
 
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down');
-    server.close(() => {
+    // Disconnects sockets, then closes the HTTP server.
+    void realtime.io.close(() => {
       void prisma.$disconnect().finally(() => process.exit(0));
     });
     setTimeout(() => process.exit(1), 10_000).unref();

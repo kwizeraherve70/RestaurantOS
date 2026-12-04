@@ -11,7 +11,15 @@
   },
   "actions": {
     "signOut": "Sohoka",
-    "retry": "Ongera ugerageze"
+    "retry": "Ongera ugerageze",
+    "close": "Funga",
+    "back": "Subira inyuma",
+    "cancel": "Reka",
+    "save": "Bika",
+    "saving": "Kubika…",
+    "edit": "Hindura",
+    "delete": "Siba",
+    "dismiss": "Kuraho"
   },
   "states": {
     "loading": "Tegereza…"
@@ -47,5 +55,27 @@
       "kitchen": "Igikoni",
       "waiter": "Umuseriveri"
     }
+  },
+  "connection": {
+    "connecting": "Guhuza…",
+    "online": "Birakora",
+    "reconnecting": "Kongera guhuza…",
+    "offline": "Ntibihujwe — ntibivugururwa"
+  },
+  "orderStatus": {
+    "PENDING_PAYMENT": "Itegereje kwishyurwa",
+    "PLACED": "Yakiriwe",
+    "ACCEPTED": "Yemejwe",
+    "PREPARING": "Irategurwa",
+    "READY": "Yiteguye",
+    "SERVED": "Yazanywe",
+    "COMPLETED": "Yarangiye",
+    "CANCELLED": "Yahagaritswe"
+  },
+  "nav": {
+    "screens": "Paji",
+    "admin": "Ubuyobozi",
+    "kitchen": "Igikoni",
+    "waiter": "Umuseriveri"
   }
 }

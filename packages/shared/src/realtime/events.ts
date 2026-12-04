@@ -4,6 +4,7 @@ export const REALTIME_EVENTS = {
   orderStatusChanged: 'order.status_changed',
   orderReady: 'order.ready',
   assistanceRequested: 'assistance.requested',
+  assistanceAcknowledged: 'assistance.acknowledged',
   assistanceResolved: 'assistance.resolved',
   menuAvailabilityChanged: 'menu.availability_changed',
 } as const;

@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { jwtVerify, SignJWT } from 'jose';
 
 import { API_ERROR_CODES, ROLES } from '@resto/shared';
-import type { LoginRequest, Role, StaffUser } from '@resto/shared';
+import type { LoginRequest, Role, StaffMember, StaffUser } from '@resto/shared';
 
 import { AppError } from '@/lib/app-error';
 
@@ -46,6 +46,8 @@ export interface AuthService {
   verifySession(token: string): Promise<StaffUser>;
   /** Active staff member by id, or null. Lets other modules validate assignments. */
   findActiveStaff(id: string): Promise<StaffUser | null>;
+  /** Active staff for pickers, optionally of one role. */
+  listStaff(role?: Role): Promise<StaffMember[]>;
   issueGuestToken(claims: GuestClaims): Promise<GuestTokenResult>;
   /** Checks the signature and expiry only; callers check the session is still open. */
   verifyGuestToken(token: string): Promise<GuestClaims>;
@@ -119,6 +121,8 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
       const record = await repository.findById(id);
       return record?.active ? toStaffUser(record) : null;
     },
+
+    listStaff: (role) => repository.listActive(role),
 
     async issueGuestToken({ tableSessionId, tableId }) {
       const issuedAtSeconds = Math.floor(now().getTime() / 1000);

@@ -3,5 +3,95 @@
     "title": "Murakaza neza",
     "body": "Sikana kode ya QR iri ku meza yawe urebe menu kandi utumize.",
     "staffLink": "Kwinjira kw’abakozi"
+  },
+  "session": {
+    "table": "Ameza {label}",
+    "invalidTitle": "Iyi kode y’ameza ntikora",
+    "invalidBody": "Saba umukozi agufashe, cyangwa wongere usikane kode iri ku meza yawe.",
+    "endedBody": "Igihe cyo kuri aya meza cyarangiye.",
+    "startAgain": "Tangira gutumiza bundi bushya"
+  },
+  "nav": {
+    "label": "Ibice",
+    "menu": "Menu",
+    "orders": "Ibyo natumije"
+  },
+  "menu": {
+    "title": "Menu",
+    "empty": "Menu ntiraboneka.",
+    "categories": "Ibyiciro"
+  },
+  "item": {
+    "required": "Ni ngombwa",
+    "chooseOne": "Hitamo 1",
+    "chooseBetween": "Hitamo kuva kuri {min} kugeza kuri {max}",
+    "chooseUpTo": "Kugeza kuri {max}",
+    "soldOut": "Byashize",
+    "allergens": "Ibitera aleriji",
+    "notesLabel": "Icyo ubwira igikoni",
+    "notesPlaceholder": "urugero: nta bitunguru",
+    "add": "Ongeraho · {price}",
+    "chooseRequired": "Banza uhitemo ibya ngombwa.",
+    "quantity": "Umubare",
+    "decrease": "Gabanya",
+    "increase": "Ongera"
+  },
+  "cart": {
+    "viewCart": "Reba igitebo · {count, plural, one {ikintu #} other {ibintu #}}",
+    "title": "Ibyo utumije",
+    "empty": "Igitebo cyawe kirimo ubusa.",
+    "browseMenu": "Reba menu",
+    "removedItem": "Ntikiri kuri menu",
+    "remove": "Kuramo",
+    "problems": {
+      "unavailable": "Byashize — bikuremo ukomeze.",
+      "optionUnavailable": "Icyo wahisemo cyashize — bikuremo wongere ubyongeremo.",
+      "optionsChanged": "Amahitamo y’iri funguro yarahindutse — bikuremo wongere ubyongeremo."
+    },
+    "orderNotes": "Icyo ubwira igikoni ku byatumijwe byose",
+    "orderNotesPlaceholder": "urugero: turihuta",
+    "subtotal": "Igiteranyo gito",
+    "serviceCharge": "Amafaranga ya serivisi",
+    "tax": "Umusoro",
+    "taxIncluded": "Umusoro urimo",
+    "total": "Igiteranyo",
+    "payAtTable": "Wishyura uri ku meza nyuma yo kurya.",
+    "payFirst": "Wishyura mbere y’uko igikoni gitangira.",
+    "unavailableError": "Hari ikintu mu byo watumije cyashize. Cyagaragajwe hejuru.",
+    "placeOrder": "Ohereza ibyo utumije mu gikoni",
+    "placing": "Kohereza…"
+  },
+  "orders": {
+    "title": "Ibyo natumije",
+    "empty": "Nturatumiza.",
+    "browseMenu": "Reba menu",
+    "orderNumber": "Ibyatumijwe nº {number}",
+    "progress": "Aho ibyatumijwe bigeze",
+    "cancelled": "Byahagaritswe",
+    "total": "Igiteranyo",
+    "cancel": "Hagarika ibyatumijwe",
+    "cancelConfirm": "Uhagaritse ibi byatumijwe?",
+    "cancelFailed": "Ntibigishobotse guhagarika — igikoni cyatangiye. Baza umuseriveri wawe."
+  },
+  "assistance": {
+    "open": "Hamagara umuseriveri",
+    "title": "Twagufasha iki?",
+    "noteLabel": "Icyo wongeraho (si ngombwa)",
+    "notePlaceholder": "urugero: dukeneye intebe ebyiri",
+    "sent": "Byoherejwe — umuseriveri yamenyeshejwe.",
+    "actions": {
+      "CALL_WAITER": "Hamagara umuseriveri",
+      "BILL": "Saba fagitire",
+      "HELP": "Nkeneye ubufasha"
+    },
+    "types": {
+      "CALL_WAITER": "Umuseriveri yahamagawe",
+      "BILL": "Fagitire yasabwe",
+      "HELP": "Ubufasha bwasabwe"
+    },
+    "status": {
+      "sent": "Byoherejwe",
+      "onTheWay": "Araje"
+    }
   }
 }

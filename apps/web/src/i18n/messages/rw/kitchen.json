@@ -1,4 +1,46 @@
 {
   "title": "Igikoni",
-  "placeholder": "Urutonde rw’ibyatumijwe ruzagaragara hano."
+  "sound": "Ijwi",
+  "changedMeanwhile": "Ibyo byatumijwe byahinduwe ku yindi paji. Ikibaho cyavuguruwe.",
+  "columns": {
+    "new": "Bishya",
+    "preparing": "Birategurwa",
+    "ready": "Byiteguye"
+  },
+  "empty": {
+    "new": "Nta bishya byatumijwe",
+    "preparing": "Nta kirimo gutekwa",
+    "ready": "Nta gitegereje"
+  },
+  "ticket": {
+    "label": "Ibyatumijwe {number}, ameza {table}",
+    "table": "Ameza {label}",
+    "minutes": "Imin {minutes}",
+    "late": "Byatinze",
+    "orderNotes": "Icyitonderwa",
+    "actions": {
+      "ACCEPTED": "Emera",
+      "PREPARING": "Tangira",
+      "READY": "Byiteguye"
+    },
+    "waitingForWaiter": "Bitegereje umuseriveri",
+    "reject": "Anga"
+  },
+  "cancel": {
+    "title": "Kwanga ibyatumijwe nº {number}",
+    "reason": "Impamvu (umukiriya arayibona)",
+    "reasonPlaceholder": "urugero: ifi yashize uyu munsi",
+    "reasonRequired": "Andika impamvu.",
+    "confirm": "Anga ibyatumijwe"
+  },
+  "availability": {
+    "link": "Ibyashize",
+    "title": "Ibyashize",
+    "back": "Subira ku byatumijwe",
+    "help": "Zimya ibyo mutagifite. Abakiriya bahita babona ko byashize.",
+    "noItems": "Nta funguro",
+    "available": "Birahari",
+    "soldOut": "Byashize",
+    "options": "Amahitamo"
+  }
 }

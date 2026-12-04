@@ -21,13 +21,21 @@ export const noopPublisher: RealtimePublisher = {
   },
 };
 
+export interface RecordingPublisher extends RealtimePublisher {
+  events: PublishedEvent[];
+  /** Also hand every event to this publisher (e.g. a real Socket.IO server in tests). */
+  forwardTo: RealtimePublisher | null;
+}
+
 /** Records events in memory, for tests. */
-export function createRecordingPublisher(): RealtimePublisher & { events: PublishedEvent[] } {
-  const events: PublishedEvent[] = [];
-  return {
-    events,
+export function createRecordingPublisher(): RecordingPublisher {
+  const recorder: RecordingPublisher = {
+    events: [],
+    forwardTo: null,
     publish(event, payload, rooms) {
-      events.push({ event, payload, rooms });
+      recorder.events.push({ event, payload, rooms });
+      recorder.forwardTo?.publish(event, payload, rooms);
     },
   };
+  return recorder;
 }

@@ -1,4 +1,55 @@
 {
   "title": "Umuseriveri",
-  "placeholder": "Ameza yawe n’ubusabe bizagaragara hano."
+  "onlyMine": "Ameza yanjye gusa",
+  "sound": "Ijwi",
+  "tabs": {
+    "requests": "Ubusabe",
+    "orders": "Ibyatumijwe",
+    "tables": "Ameza"
+  },
+  "alerts": {
+    "ready": "Ibyatumijwe nº {number} by’ameza {table} byiteguye",
+    "request": "Ameza {table}: {type}"
+  },
+  "requests": {
+    "empty": "Nta busabe buhari ubu.",
+    "table": "Ameza {label}",
+    "types": {
+      "CALL_WAITER": "Arahamagara umuseriveri",
+      "BILL": "Arashaka fagitire",
+      "HELP": "Akeneye ubufasha",
+      "AI_HANDOFF": "Byoherejwe n’umufasha"
+    },
+    "status": {
+      "OPEN": "Bushya",
+      "ACKNOWLEDGED": "Ndaje"
+    },
+    "minutesAgo": "hashize imin {minutes}",
+    "handledBy": "Bwakiriwe na {name}",
+    "acknowledge": "Ndaje",
+    "resolve": "Byarangiye"
+  },
+  "orders": {
+    "empty": "Nta byatumijwe bifunguye.",
+    "changedMeanwhile": "Ibyo byatumijwe byahinduwe ku yindi paji. Urutonde rwavuguruwe.",
+    "table": "Ameza {label}",
+    "minutesAgo": "hashize imin {minutes}",
+    "actions": {
+      "SERVED": "Byazanywe",
+      "COMPLETED": "Byishyuwe, birarangiye"
+    },
+    "inKitchen": "Biri mu gikoni"
+  },
+  "tables": {
+    "empty": "Nta meza.",
+    "mine": "Ayanjye",
+    "free": "Arimo ubusa",
+    "seatedFor": "Bicaye imin {minutes}",
+    "orders": "{count, plural, one {# byatumijwe} other {# byatumijwe}}",
+    "ready": "{count} byiteguye",
+    "requests": "{count, plural, one {ubusabe #} other {ubusabe #}}",
+    "close": "Funga ameza",
+    "closeConfirm": "Ufunze ameza {label}? Abakiriya bazongera gusikana kugira ngo batumize.",
+    "closeBlocked": "Aya meza aracyafite {count, plural, one {# byatumijwe bitarangiye} other {# byatumijwe bitarangiye}}. Banza ubizane, ubirangize cyangwa ubihagarike."
+  }
 }

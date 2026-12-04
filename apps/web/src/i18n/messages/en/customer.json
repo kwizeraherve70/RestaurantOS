@@ -3,5 +3,95 @@
     "title": "Welcome",
     "body": "Scan the QR code on your table to see the menu and order.",
     "staffLink": "Staff sign in"
+  },
+  "session": {
+    "table": "Table {label}",
+    "invalidTitle": "This table code doesn’t work",
+    "invalidBody": "Ask a member of staff for help, or scan the code on your table again.",
+    "endedBody": "This table session has ended.",
+    "startAgain": "Start a new order"
+  },
+  "nav": {
+    "label": "Sections",
+    "menu": "Menu",
+    "orders": "My orders"
+  },
+  "menu": {
+    "title": "Menu",
+    "empty": "The menu is not available yet.",
+    "categories": "Categories"
+  },
+  "item": {
+    "required": "Required",
+    "chooseOne": "Choose 1",
+    "chooseBetween": "Choose {min} to {max}",
+    "chooseUpTo": "Up to {max}",
+    "soldOut": "Sold out",
+    "allergens": "Allergens",
+    "notesLabel": "Notes for the kitchen",
+    "notesPlaceholder": "e.g. no onions",
+    "add": "Add · {price}",
+    "chooseRequired": "Choose the required options first.",
+    "quantity": "Quantity",
+    "decrease": "Fewer",
+    "increase": "More"
+  },
+  "cart": {
+    "viewCart": "View cart · {count, plural, one {# item} other {# items}}",
+    "title": "Your order",
+    "empty": "Your cart is empty.",
+    "browseMenu": "Browse the menu",
+    "removedItem": "No longer on the menu",
+    "remove": "Remove",
+    "problems": {
+      "unavailable": "Sold out — remove it to continue.",
+      "optionUnavailable": "An option you chose is sold out — remove this and add it again.",
+      "optionsChanged": "The options for this dish changed — remove this and add it again."
+    },
+    "orderNotes": "Notes for the whole order",
+    "orderNotesPlaceholder": "e.g. we are in a hurry",
+    "subtotal": "Subtotal",
+    "serviceCharge": "Service charge",
+    "tax": "Tax",
+    "taxIncluded": "Tax included",
+    "total": "Total",
+    "payAtTable": "You pay at the table after your meal.",
+    "payFirst": "You pay before the kitchen starts.",
+    "unavailableError": "Something in your order just sold out. It is marked above.",
+    "placeOrder": "Send order to the kitchen",
+    "placing": "Sending…"
+  },
+  "orders": {
+    "title": "My orders",
+    "empty": "You haven’t ordered yet.",
+    "browseMenu": "Browse the menu",
+    "orderNumber": "Order #{number}",
+    "progress": "Order progress",
+    "cancelled": "Cancelled",
+    "total": "Total",
+    "cancel": "Cancel order",
+    "cancelConfirm": "Cancel this order?",
+    "cancelFailed": "It’s too late to cancel — the kitchen already started. Ask your waiter."
+  },
+  "assistance": {
+    "open": "Call waiter",
+    "title": "How can we help?",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "e.g. we need two more chairs",
+    "sent": "Sent — a waiter has been told.",
+    "actions": {
+      "CALL_WAITER": "Call a waiter",
+      "BILL": "Ask for the bill",
+      "HELP": "I need help"
+    },
+    "types": {
+      "CALL_WAITER": "Waiter called",
+      "BILL": "Bill requested",
+      "HELP": "Help requested"
+    },
+    "status": {
+      "sent": "Sent",
+      "onTheWay": "On the way"
+    }
   }
 }

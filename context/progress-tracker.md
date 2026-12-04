@@ -4,18 +4,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 1 · Ordering MVP — started 2026-12-03.** Phase 0 foundations are in place (see Completed).
+- **Phase 1 · Ordering MVP — feature-complete 2026-12-04**, not yet signed off: see "Phase 1 sign-off" under Next Up. Phase 0 foundations are in place (see Completed).
 
 ## Current Goal
 
-- Build the Phase 1 backend slices (menu ✅ → tables/QR ✅ → orders ✅ → kitchen/service), then the realtime server, then the screens.
+- Close out Phase 1 (automated e2e test, Docker check, translation review), then start Phase 2 (AI assistant) once the LLM provider is chosen.
 
 ## Roadmap
 
 | Phase | Work | Status | Needs decided / from restaurant |
 | --- | --- | --- | --- |
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
-| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | In progress — menu, tables, orders APIs done | — |
+| 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Feature-complete — APIs, realtime and all four screens built; sign-off items open | — |
 | 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | — | LLM provider |
 | 3 · Payments | `PaymentProvider` interface, first mobile-money adapter, webhook worker, pay-first vs pay-after, payments view + reconciliation | — | Payment gateway account |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
@@ -38,14 +38,33 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Verified: typecheck, lint, build, tests (api 271, shared 21) pass, incl. the full transition × actor matrix, menu validation (option min/max, sold-out, hidden, unknown), snapshots, idempotency, events/rooms, guest isolation, compare-and-set. By hand on the seeded DB with 18% exclusive tax + 10% service charge: totals 21 500 → 27 520; 10 concurrent submits with one `clientRequestId` → 1 order; concurrent accepts → 200 + 409; full lifecycle with timestamps and line statuses; close-session 409 → 204 after completion.
   - Known: order numbers can have gaps (a losing duplicate insert consumes a sequence value). Harmless, noted for kitchen-ticket expectations.
 
+- 2026-12-04 — **Phase 1 · realtime server.** `apps/api/src/realtime/socket-server.ts` (Socket.IO at `/socket.io`, cookie auth for staff and guests, rooms by role, receive-only); `server.ts` wires it as the `RealtimePublisher`. New event `assistance.acknowledged`. Next.js dev rewrite for `/socket.io`. Dependencies added: `socket.io` (api), `socket.io-client` (web; dev in api for tests), `qrcode` + `@types/qrcode` (web).
+  - Verified: 8 socket tests with real connections (auth refusals incl. closed guest session, room routing, staff-wins-over-guest cookie, broadcast). By hand through the Next.js proxy: websocket and polling→websocket upgrade both work.
+- 2026-12-04 — **Phase 1 · service module (API)** — assistance requests. `packages/shared/src/schemas/service.ts`; `apps/api/src/modules/service/`. Guests raise CALL_WAITER / BILL / HELP (one active request per type per session; repeats return the existing one), waiters acknowledge/resolve with compare-and-set; requests of closed sessions drop off the waiter list.
+  - Also: `GET /restaurant` (public info + pricing, so the cart shows the same totals the API charges) and `GET /staff?role=` (waiter picker).
+  - Verified: tests (api 308 total) incl. RBAC per route × role, dedupe, rate limit, routing to the assigned waiter vs all waiters, 409s.
+  - Known: two guests tapping "call waiter" at the same instant can create two requests (no DB constraint); harmless.
+- 2026-12-04 — **Phase 1 · screens.** Kitchen module decided against for now: the kitchen screen uses the orders API (architecture-context updated).
+  - Guest (`/t/[qrToken]`, `/cart`, `/orders`): joins the session on load, menu with category bar, item sheet with option rules, cart in sessionStorage with an idempotency key kept across retries, totals via `calculateOrderTotals`, sold-out lines flagged, live order progress, cancel while `PLACED`, call waiter / bill / help sheet, "session ended → start again".
+  - Kitchen (`/kitchen`, `/kitchen/availability`): New · Preparing · Ready columns, oldest first, age timer + late flag (15 min), accept / start / ready / reject-with-reason, new-ticket flash + optional sound; sold-out switches for items and options.
+  - Waiter (`/waiter`): Requests · Orders · Tables tabs with counts, "my tables only", serve / complete, acknowledge / resolve, close table (shows unfinished count on 409), ready + request alerts (banner, sound, vibration).
+  - Admin (`/admin`, `/admin/menu`, `/admin/tables`): overview counts; categories, dishes (EN/RW/FR text, price, station, tags, allergens, photo link, option groups, visibility), option groups and options; tables with zone/seats/waiter/active, QR code view + PNG download, new code, delete.
+  - Shared web pieces: `lib/socket.ts`, `RealtimeProvider` (refetch on every connect), `ConnectionIndicator`, UI primitives (see ui-context).
+  - Verified: web typecheck, lint, build; web tests 20 (cart store, cart resolution, kitchen columns, money units, i18n keys/placeholders in all locales). Scripted run against the seeded DB through the Next.js proxy: place → accept → prepare → ready (waiter `order.ready`) → bill request → ack/resolve → served → completed → close (guest REST 401, guest socket refused). Headless Chrome walkthrough: guest at 375 px, kitchen at 1920 px, waiter at 375/1280 px, admin at 1280/375 px; a guest order appeared on the kitchen screen without reload and the guest's badge turned "Accepted" ~0.3 s after the kitchen tapped Accept; bill request appeared live on the waiter screen; guest menu and kitchen checked in RW and FR with no missing-message warnings. Fixed from screenshots: switch track layout, doubled required asterisk, QR link font.
+  - Not verified: an automated Playwright e2e in the repo (the run above was a throwaway script); `docker compose up` of the full stack; real phones/tablets; sound and vibration (headless).
+
 ## In Progress
 
 - None.
 
 ## Next Up
 
-- Phase 1, next unit: **Socket.IO server (realtime)**: replace `noopPublisher`; staff sockets authenticated by the session cookie and joined to `kitchen` / `waiters` / `waiter:{id}` / `admin` by role; guest sockets by the guest cookie joined to `table:{sessionId}`; resync-on-reconnect contract. Without it no screen can show live orders, so it comes before the screens.
-- Then: service module (assistance requests: call waiter / bill / help), kitchen module (queue view, per-line/station status if needed) (state machine + tests), kitchen/service modules, Socket.IO server replacing `noopPublisher`, then the admin menu screen and the customer menu screen.
+- **Phase 1 sign-off:**
+  - Add the Playwright e2e test (QR → kitchen → waiter → served on the seeded demo) required by code-standards, and a CI job for it.
+  - Check `docker compose up` brings up the demo with Caddy routing `/socket.io`.
+  - Native-speaker review of the RW and FR drafts (all new strings are drafts).
+  - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.
+- Then Phase 2 (AI assistant) — blocked on the LLM provider decision.
 
 ## Open Questions
 
@@ -78,6 +97,10 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Guest cancellation:** guests can cancel until the kitchen accepts. Confirm restaurants want that.
 - **Guest rate limit:** 60 requests/min per IP on the public QR endpoints. Guests on a shared restaurant Wi-Fi share one public IP; raise it if a busy pilot hits it.
 - **Closing sessions:** who closes a session in practice — waiter after payment, or automatically when every order is paid/completed? Currently manual (waiter/manager/owner).
+- **Late threshold:** kitchen tickets are flagged late after 15 minutes. Confirm per restaurant (could become config).
+- **Rejoining after close:** opening the table link again after staff closed the session starts a new session (anyone with the printed code can order). Rotating the QR code is the mitigation. Acceptable?
+- **Confirmations:** cancel/close/delete use the browser's confirm box for now; fine for the pilot?
+- **Managers cancelling later orders:** the state machine lets managers cancel PREPARING/READY/SERVED orders, but no screen offers it yet (kitchen screen only rejects PLACED/ACCEPTED). Add to an admin orders view?
 - **Integration tests against Postgres:** add a DB-backed test job (e.g. a throwaway database in CI) for repositories?
 
 ## Architecture Decisions
@@ -88,6 +111,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - 2026-12-02: Languages EN (default), RW, FR (user decision).
 - 2026-12-02: No design file — neutral base theme with per-restaurant brand token overrides (user decision).
 - 2026-12-02: Unconfirmed facts are bracketed placeholders.
+- 2026-12-04: Sockets are receive-only and authenticated by the REST cookies; REST stays the source of truth (refetch on every connect, no event replay).
+- 2026-12-04: No separate `kitchen` API module in Phase 1 — the kitchen screen uses the `orders` and `menu` APIs.
 
 ## Session Notes
 

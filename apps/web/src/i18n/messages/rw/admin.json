@@ -1,4 +1,115 @@
 {
   "title": "Ubuyobozi",
-  "placeholder": "Gucunga menu, ameza n’abakozi bizagaragara hano."
+  "nav": {
+    "label": "Ibice by’ubuyobozi",
+    "overview": "Incamake",
+    "menu": "Menu",
+    "tables": "Ameza na kode za QR"
+  },
+  "overview": {
+    "title": "Uyu munsi",
+    "stats": {
+      "openOrders": "Ibyatumijwe bifunguye",
+      "seatedTables": "Ameza ariho abantu",
+      "openRequests": "Ubusabe bufunguye"
+    },
+    "links": {
+      "menu": {
+        "title": "Menu",
+        "body": "Amafunguro, ibiciro, amahitamo n’ibyo abakiriya babona."
+      },
+      "tables": {
+        "title": "Ameza na kode za QR",
+        "body": "Ameza, abaseriveri bayashinzwe na kode zo gucapa."
+      },
+      "kitchen": {
+        "title": "Paji y’igikoni",
+        "body": "Urutonde rw’ibyatumijwe ako kanya."
+      },
+      "waiter": {
+        "title": "Paji y’umuseriveri",
+        "body": "Ubusabe, ibyiteguye n’ameza."
+      }
+    }
+  },
+  "form": {
+    "name": "Izina",
+    "invalid": "Reba aha neza.",
+    "sortOrder": "Umwanya",
+    "visibleToGuests": "Abakiriya barabibona",
+    "available": "Birahari",
+    "language": {
+      "en": "Icyongereza",
+      "rw": "Ikinyarwanda",
+      "fr": "Igifaransa"
+    }
+  },
+  "errors": {
+    "conflict": "Ntibishoboka: {message}",
+    "validation": "Hari ibyanditswe bitemewe. Reba ifishi.",
+    "notFound": "Ntibikibaho. Urutonde rwavuguruwe."
+  },
+  "menu": {
+    "title": "Menu",
+    "addCategory": "Ongeraho icyiciro",
+    "editCategory": "Hindura icyiciro",
+    "addItem": "Ongeraho ifunguro",
+    "editItem": "Hindura ifunguro",
+    "addItemHere": "Ongeraho ifunguro",
+    "addGroup": "Ongeraho itsinda ry’amahitamo",
+    "editGroup": "Hindura itsinda ry’amahitamo",
+    "addOption": "Ongeraho ihitamo",
+    "editOption": "Hindura ihitamo",
+    "category": "Icyiciro",
+    "description": "Ibisobanuro",
+    "price": "Igiciro ({currency})",
+    "priceDelta": "Ihinduka ry’igiciro ({currency})",
+    "prepStation": "Aho bitegurirwa",
+    "prepStationPlaceholder": "urugero: grill, bar",
+    "tags": "Ibirango",
+    "tagsPlaceholder": "urugero: vegan, birimo urusenda",
+    "allergens": "Ibitera aleriji",
+    "allergensPlaceholder": "urugero: gluten, ubunyobwa",
+    "imageUrl": "Ihuza ry’ifoto",
+    "optionGroups": "Amatsinda y’amahitamo",
+    "optionGroupsHelp": "Amahitamo yongera gukoreshwa nk’ingano cyangwa uko bitekwa. Bihuze n’amafunguro mu ifishi y’ifunguro.",
+    "noGroups": "Nta matsinda y’amahitamo arahari.",
+    "noCategories": "Ongeraho icyiciro utangire menu yawe.",
+    "noItems": "Nta funguro riri muri iki cyiciro.",
+    "hidden": "Byahishwe",
+    "soldOut": "Byashize",
+    "optionGroupCount": "{count, plural, one {itsinda # ry’amahitamo} other {amatsinda # y’amahitamo}}",
+    "deleteConfirm": "Usiba {name}? Ntibishobora gusubizwa.",
+    "minSelect": "Amahitamo make",
+    "maxSelect": "Amahitamo menshi",
+    "boundsInvalid": "Make agomba kuba hagati ya 0 na 50 kandi ntarenze menshi.",
+    "boundsHelp": "Make 1 bituma itsinda riba ngombwa. Menshi 1 yerekana ihitamo rimwe.",
+    "bounds": "Hitamo {min}–{max}"
+  },
+  "tables": {
+    "title": "Ameza na kode za QR",
+    "add": "Ongeraho ameza",
+    "edit": "Hindura ameza {label}",
+    "label": "Izina ry’ameza",
+    "zone": "Agace",
+    "zonePlaceholder": "urugero: Hanze",
+    "seats": "Intebe",
+    "waiter": "Umuseriveri",
+    "noWaiter": "Umuseriveri uwo ari we wese",
+    "active": "Arakora (kode ya QR irakora)",
+    "status": "Uko ahagaze",
+    "actions": "Ibikorwa",
+    "inactive": "Ntakora",
+    "seated": "Hari abantu",
+    "free": "Arimo ubusa",
+    "qr": "Kode ya QR",
+    "rotate": "Kode nshya",
+    "rotateConfirm": "Ukora kode nshya ya QR ya {label}? Kode yacapwe ntizongera gukora; abakiriya bicaye ntibibagiraho ingaruka.",
+    "deleteConfirm": "Usiba ameza {label}? Ameza afite amateka y’ibyatumijwe ashobora guhagarikwa gusa.",
+    "empty": "Nta meza arahari.",
+    "qrTitle": "Kode ya QR — ameza {label}",
+    "qrAlt": "Kode ya QR y’ameza {label}",
+    "qrHelp": "Yicape uyishyire ku meza. Abakiriya barayisikana bakabona menu bagatumiza.",
+    "download": "Kuramo PNG"
+  }
 }

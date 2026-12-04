@@ -8,11 +8,14 @@ import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.reposit
 import { createAuthService } from '@/modules/auth/auth.service';
 import { createMenuService } from '@/modules/menu/menu.service';
 import { createOrdersService } from '@/modules/orders/orders.service';
+import { createRestaurantService } from '@/modules/restaurant/restaurant.service';
+import { createServiceService } from '@/modules/service/service.service';
 import { createTablesService } from '@/modules/tables/tables.service';
 import { createRecordingPublisher } from '@/realtime/publisher';
 
 import { createFakeMenuRepository } from './fake-menu-repository';
 import { createFakeOrdersRepository } from './fake-orders-repository';
+import { createFakeServiceRepository } from './fake-service-repository';
 import { createFakeTablesRepository, seedFakeTables } from './fake-tables-repository';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -59,6 +62,11 @@ export function createFakeAuthRepository(initial: AuthUserRecord[]) {
     findByEmail: async (email) => [...users.values()].find((user) => user.email === email) ?? null,
     findById: async (id) => users.get(id) ?? null,
     recordLogin: async () => undefined,
+    listActive: async (role) =>
+      [...users.values()]
+        .filter((user) => user.active && (role === undefined || user.role === role))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(({ id, name, role: userRole }) => ({ id, name, role: userRole })),
   };
   return { repository, users };
 }
@@ -69,6 +77,7 @@ export function createTestApp(
     databaseUp?: boolean;
     guestRateLimit?: { windowMs: number; limit: number };
     placeOrderRateLimit?: { windowMs: number; limit: number };
+    assistanceRateLimit?: { windowMs: number; limit: number };
     pricing?: PricingSettings;
     paymentMode?: PaymentMode;
     onlinePayments?: boolean;
@@ -102,13 +111,22 @@ export function createTestApp(
     const table = tables.state.tables.get(tableId);
     return { label: table?.label ?? '?', assignedWaiterId: table?.assignedWaiterId ?? null };
   });
+  const pricing = options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true };
+  const restaurantService = createRestaurantService(
+    { findPricingSettings: async () => pricing },
+    {
+      ...testRestaurantConfig,
+      ordering: { paymentMode: options.paymentMode ?? 'PAY_AFTER' },
+      features: {
+        ...testRestaurantConfig.features,
+        onlinePayments: options.onlinePayments ?? false,
+      },
+    },
+  );
   const ordersService = createOrdersService({
     repository: orders.repository,
     menu: menuService,
-    pricing: {
-      getPricingSettings: async () =>
-        options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true },
-    },
+    pricing: restaurantService,
     publisher,
     currency: testRestaurantConfig.currency,
     paymentMode: options.paymentMode ?? 'PAY_AFTER',
@@ -122,14 +140,30 @@ export function createTestApp(
     orders: ordersService,
     generateQrToken: () => `rotated-qr-token-${String(++qrCounter).padStart(8, '0')}`,
   });
+  const service = createFakeServiceRepository({
+    tableInfo: (tableId) => {
+      const table = tables.state.tables.get(tableId);
+      return { label: table?.label ?? '?', assignedWaiterId: table?.assignedWaiterId ?? null };
+    },
+    sessionOpen: (sessionId) => tables.state.sessions.get(sessionId)?.status === 'OPEN',
+    staffName: (id) => fake.users.get(id)?.name ?? '?',
+  });
+  const serviceService = createServiceService({
+    repository: service.repository,
+    publisher,
+    now: () => new Date('2026-12-03T12:40:00Z'),
+  });
   const app = createApp({
     restaurantConfig: testRestaurantConfig,
     authService,
     menuService,
     tablesService,
     ordersService,
+    serviceService,
+    restaurantService,
     guestRateLimit: options.guestRateLimit,
     placeOrderRateLimit: options.placeOrderRateLimit,
+    assistanceRateLimit: options.assistanceRateLimit,
     checkDatabase: async () => {
       if (options.databaseUp === false) throw new Error('db down');
     },
@@ -145,6 +179,8 @@ export function createTestApp(
     menuState: menu.state,
     tablesState: tables.state,
     ordersState: orders.state,
+    serviceState: service.state,
+    tablesService,
     publisher,
   };
 }
