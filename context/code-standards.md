@@ -22,6 +22,7 @@
 - Errors: throw `AppError(code, httpStatus, message)`; a single error middleware returns `{ error: { code, message } }`.
 - Auth via middleware: `requireRole('kitchen', 'manager')`.
 - Secrets and per-instance values come from env + the validated restaurant config only.
+- A new env var also goes in `.env.example` and in `turbo.json` (`globalPassThroughEnv` for runtime settings; a task's `env` only when it changes build output). Turbo runs in strict env mode and drops undeclared vars — local runs hide this because the apps read `.env` themselves.
 - Every webhook and job handler is idempotent.
 
 ## Database (Prisma)

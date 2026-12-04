@@ -57,7 +57,8 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Verified: passes against the dev servers in ~21 s; DB left with no unfinished orders or open sessions.
 - 2026-12-04 — **CI** (`.github/workflows/ci.yml`, on PRs and pushes to main). Job `checks`: format check, lint, typecheck, test, build. Job `e2e`: Postgres 16 + Redis 7 services on the dev ports, `db:deploy` + `db:seed`, Playwright Chromium, `pnpm e2e` (Playwright starts `pnpm dev`); report + traces uploaded on failure. Throwaway env values in the workflow; no secrets needed.
   - Prettier-formatted 7 files that failed `format:check` (formatting only, separate commit).
-  - Verified locally: every `checks` step; `CI=true pnpm e2e` from a cold start (Playwright started `pnpm dev`) passed in ~39 s. Not yet run on GitHub (nothing pushed).
+  - Verified locally: every `checks` step; `CI=true pnpm e2e` from a cold start (Playwright started `pnpm dev`) passed in ~39 s.
+  - First GitHub run (PR #1) failed: turbo's strict env mode hid `DATABASE_URL` etc. from `prisma generate` and the dev servers (locally the apps read `.env`, masking it), and workflow-wide `NODE_ENV=development` breaks `next build`. Fixed with `globalPassThroughEnv` in turbo.json and `NODE_ENV` scoped to the e2e job; re-verified locally with `.env` removed (checks + e2e pass). Also: Playwright now stops `pnpm dev` with SIGINT — a hard kill left turbo's api/web/worker running on :3000/:4000.
 
 ## In Progress
 
@@ -66,7 +67,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 ## Next Up
 
 - **Phase 1 sign-off:**
-  - See the CI workflow go green on its first push / PR.
+  - See CI go green on PR #1.
   - Check `docker compose up` brings up the demo with Caddy routing `/socket.io`.
   - Native-speaker review of the RW and FR drafts (all new strings are drafts).
   - Try the screens on a real phone and the kitchen tablet; confirm sound/vibration.

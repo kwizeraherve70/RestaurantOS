@@ -57,5 +57,8 @@ export default defineConfig({
         timeout: 180_000,
         stdout: 'ignore',
         stderr: 'pipe',
+        // Ctrl-C rather than a kill, so turbo stops the api, web and worker it started instead
+        // of leaving them running on :3000 / :4000.
+        gracefulShutdown: { signal: 'SIGINT', timeout: 10_000 },
       },
 });

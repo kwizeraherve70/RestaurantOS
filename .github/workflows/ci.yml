@@ -14,7 +14,6 @@ permissions:
 
 # Throwaway values for the CI database and the fictional Demo Bistro; nothing real.
 env:
-  NODE_ENV: development
   DATABASE_URL: postgresql://resto:resto@localhost:5442/resto?schema=public
   REDIS_URL: redis://localhost:6390
   API_PORT: '4000'
@@ -49,6 +48,9 @@ jobs:
     name: E2E (QR → kitchen → waiter → served)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Dev servers only; `next build` in the checks job must not see NODE_ENV=development.
+    env:
+      NODE_ENV: development
     services:
       postgres:
         image: postgres:16-alpine
