@@ -4,7 +4,9 @@
     "label": "Admin sections",
     "overview": "Overview",
     "menu": "Menu",
-    "tables": "Tables & QR codes"
+    "tables": "Tables & QR codes",
+    "ai": "AI assistant",
+    "aiConversations": "AI conversations"
   },
   "overview": {
     "title": "Today",
@@ -29,6 +31,10 @@
       "waiter": {
         "title": "Waiter screen",
         "body": "Requests, ready orders and tables."
+      },
+      "ai": {
+        "title": "AI assistant",
+        "body": "Personality, languages, suggestions and conversation review."
       }
     }
   },
@@ -111,5 +117,71 @@
     "qrAlt": "QR code for table {label}",
     "qrHelp": "Print it and place it on the table. Guests scan it to see the menu and order.",
     "download": "Download PNG"
+  },
+  "ai": {
+    "title": "AI assistant",
+    "reviewLink": "Review conversations",
+    "enabled": "Assistant on for guests",
+    "noProvider": "No AI provider key is set on this installation, so guests cannot use the assistant. Ask your technical provider to add GROQ_API_KEY or ANTHROPIC_API_KEY.",
+    "providerWithBackup": "Answers with {primary}; {backup} takes over if it fails.",
+    "providerSingle": "Answers with {primary}.",
+    "providers": {
+      "groq": "Groq",
+      "anthropic": "Claude (Anthropic)"
+    },
+    "personality": "Personality",
+    "persona": "Who the assistant is",
+    "personaPlaceholder": "e.g. Ama, the host of the restaurant",
+    "tone": "Tone",
+    "tonePlaceholder": "e.g. warm, brief and helpful",
+    "languages": "Languages it may answer in",
+    "languagesHelp": "Guests are answered in their app language when it is ticked; otherwise in the first ticked language.",
+    "languagesRequired": "Tick at least one language.",
+    "suggestions": "Suggestions",
+    "upsellRules": "What to suggest",
+    "upsellPlaceholder": "e.g. Offer a fresh juice with every main course.",
+    "featured": "Featured dishes",
+    "featuredHelp": "Recommended first when guests ask for ideas. {count} of {max} chosen.",
+    "hiddenDish": "hidden from guests",
+    "limits": "Limits",
+    "forbiddenTopics": "Topics to avoid (one per line)",
+    "forbiddenPlaceholder": "e.g. politics",
+    "maxMessages": "Guest messages per table visit",
+    "maxMessagesInvalid": "Enter a number from 1 to {max}.",
+    "appliesToNew": "Changes apply to new conversations; ongoing ones keep their settings.",
+    "save": "Save settings",
+    "saved": "Saved."
+  },
+  "aiReview": {
+    "title": "AI conversations",
+    "subtitle": "Every guest conversation with the assistant, including what it looked up. Flagged replies are worth a check.",
+    "flaggedOnly": "Flagged only",
+    "empty": "No conversations yet.",
+    "emptyFlagged": "No flagged conversations.",
+    "lastMessage": "Last message",
+    "table": "Table",
+    "language": "Language",
+    "messages": "Guest messages",
+    "notes": "Notes",
+    "open": "Open",
+    "flagged": "{count, plural, one {# flagged reply} other {# flagged replies}}",
+    "handoffs": "{count, plural, one {Waiter called} other {Waiter called # times}}",
+    "loadOlder": "Load older conversations",
+    "back": "← All conversations",
+    "notFound": "This conversation no longer exists.",
+    "detailTitle": "Conversation — table {table}",
+    "promptVersion": "prompt {version}",
+    "tokens": "{input} in / {output} out tokens",
+    "roleGuest": "Guest",
+    "roleAssistant": "Assistant",
+    "toolCall": "Looked up: {name}",
+    "toolResult": "Result of {name}",
+    "toolError": "Error",
+    "proposals": "Suggested cart changes: {list}",
+    "flags": {
+      "priceNotFromTools": "Price {amount} not from the menu tools",
+      "fallbackReply": "Standard reply (no answer from the AI)",
+      "stepLimit": "Stopped: too many steps"
+    }
   }
 }

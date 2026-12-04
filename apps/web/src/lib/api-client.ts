@@ -1,12 +1,17 @@
 import type { z } from 'zod';
 
 import {
+  aiConfigResponseSchema,
+  aiConversationDetailSchema,
+  aiConversationListResponseSchema,
   API_ERROR_CODES,
   apiErrorResponseSchema,
   assistanceRequestListResponseSchema,
   assistanceRequestSchema,
   authSessionResponseSchema,
   categorySchema,
+  guestChatResponseSchema,
+  guestChatStateSchema,
   guestSessionResponseSchema,
   managedTableListResponseSchema,
   managedTableSchema,
@@ -29,10 +34,12 @@ import type {
   CreateModifierGroupInput,
   CreateModifierInput,
   CreateTableInput,
+  GuestChatInput,
   LoginRequest,
   OrderStatus,
   PlaceOrderInput,
   Role,
+  UpdateAiConfigInput,
   UpdateCategoryInput,
   UpdateMenuItemInput,
   UpdateModifierGroupInput,
@@ -219,6 +226,23 @@ export const api = {
         method: 'POST',
       }),
   },
+
+  ai: {
+    /** The table's assistant conversation and whether the assistant is on. */
+    chatState: () => request('/ai/guest/chat', guestChatStateSchema),
+    send: (input: GuestChatInput) =>
+      request('/ai/guest/chat', guestChatResponseSchema, { method: 'POST', body: input }),
+    getConfig: () => request('/ai/config', aiConfigResponseSchema),
+    updateConfig: (input: UpdateAiConfigInput) =>
+      request('/ai/config', aiConfigResponseSchema, { method: 'PUT', body: input }),
+    listConversations: (before?: string) =>
+      request(
+        before ? `/ai/conversations?before=${encodeURIComponent(before)}` : '/ai/conversations',
+        aiConversationListResponseSchema,
+      ),
+    getConversation: (conversationId: string) =>
+      request(`/ai/conversations/${id(conversationId)}`, aiConversationDetailSchema),
+  },
 };
 
 /** Query keys, so mutations and socket events invalidate the right caches. */
@@ -232,5 +256,9 @@ export const queryKeys = {
   tables: ['tables', 'staff'] as const,
   tablesManage: ['tables', 'manage'] as const,
   requests: ['service', 'staff'] as const,
+  guestChat: ['ai', 'guest-chat'] as const,
+  aiConfig: ['ai', 'config'] as const,
+  aiConversations: ['ai', 'conversations'] as const,
+  aiConversation: (conversationId: string) => ['ai', 'conversations', conversationId] as const,
   staff: (role?: Role) => ['staff', role ?? 'all'] as const,
 };

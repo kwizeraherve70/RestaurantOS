@@ -4,7 +4,9 @@
     "label": "Ibice by’ubuyobozi",
     "overview": "Incamake",
     "menu": "Menu",
-    "tables": "Ameza na kode za QR"
+    "tables": "Ameza na kode za QR",
+    "ai": "Umufasha wa AI",
+    "aiConversations": "Ibiganiro bya AI"
   },
   "overview": {
     "title": "Uyu munsi",
@@ -29,6 +31,10 @@
       "waiter": {
         "title": "Paji y’umuseriveri",
         "body": "Ubusabe, ibyiteguye n’ameza."
+      },
+      "ai": {
+        "title": "Umufasha wa AI",
+        "body": "Imiterere, indimi, ibyo asaba n’isuzuma ry’ibiganiro."
       }
     }
   },
@@ -111,5 +117,71 @@
     "qrAlt": "Kode ya QR y’ameza {label}",
     "qrHelp": "Yicape uyishyire ku meza. Abakiriya barayisikana bakabona menu bagatumiza.",
     "download": "Kuramo PNG"
+  },
+  "ai": {
+    "title": "Umufasha wa AI",
+    "reviewLink": "Suzuma ibiganiro",
+    "enabled": "Umufasha arakora ku bakiriya",
+    "noProvider": "Nta rufunguzo rwa AI rwashyizwe muri iyi sisitemu, bityo abakiriya ntibashobora gukoresha umufasha. Saba umutekinisiye wawe kongeramo GROQ_API_KEY cyangwa ANTHROPIC_API_KEY.",
+    "providerWithBackup": "Asubiza akoresheje {primary}; {backup} imusimbura iyo ananiwe.",
+    "providerSingle": "Asubiza akoresheje {primary}.",
+    "providers": {
+      "groq": "Groq",
+      "anthropic": "Claude (Anthropic)"
+    },
+    "personality": "Imiterere",
+    "persona": "Umufasha ni nde",
+    "personaPlaceholder": "urugero: Ama, wakira abashyitsi",
+    "tone": "Imvugo",
+    "tonePlaceholder": "urugero: yuje urugwiro, ngufi kandi ifasha",
+    "languages": "Indimi ashobora gusubizamo",
+    "languagesHelp": "Umukiriya asubizwa mu rurimi rwa porogaramu ye iyo rwatoranyijwe; bitabaye ibyo, mu rurimi rwa mbere rwatoranyijwe.",
+    "languagesRequired": "Hitamo nibura ururimi rumwe.",
+    "suggestions": "Ibyo asaba",
+    "upsellRules": "Ibyo agomba gusaba",
+    "upsellPlaceholder": "urugero: Saba umutobe hamwe na buri funguro nyamukuru.",
+    "featured": "Amafunguro yihariye",
+    "featuredHelp": "Asabwa mbere iyo abakiriya basabye inama. {count} kuri {max} yatoranyijwe.",
+    "hiddenDish": "ntibigaragara ku bakiriya",
+    "limits": "Imipaka",
+    "forbiddenTopics": "Ingingo zo kwirinda (imwe ku murongo)",
+    "forbiddenPlaceholder": "urugero: politiki",
+    "maxMessages": "Ubutumwa bw’umukiriya kuri buri gusura meza",
+    "maxMessagesInvalid": "Andika umubare kuva kuri 1 kugeza kuri {max}.",
+    "appliesToNew": "Impinduka zikora ku biganiro bishya; ibiri gukomeza bigumana igenamiterere ryabyo.",
+    "save": "Bika igenamiterere",
+    "saved": "Byabitswe."
+  },
+  "aiReview": {
+    "title": "Ibiganiro bya AI",
+    "subtitle": "Buri kiganiro cy’umukiriya n’umufasha, harimo ibyo yashakishije. Ibisubizo byashyizweho ikimenyetso bikwiye kurebwa.",
+    "flaggedOnly": "Ibyashyizweho ikimenyetso gusa",
+    "empty": "Nta biganiro birabaho.",
+    "emptyFlagged": "Nta kiganiro cyashyizweho ikimenyetso.",
+    "lastMessage": "Ubutumwa bwa nyuma",
+    "table": "Meza",
+    "language": "Ururimi",
+    "messages": "Ubutumwa bw’umukiriya",
+    "notes": "Ibisobanuro",
+    "open": "Fungura",
+    "flagged": "{count, plural, one {Igisubizo # cyashyizweho ikimenyetso} other {Ibisubizo # byashyizweho ikimenyetso}}",
+    "handoffs": "{count, plural, one {Umuseriveri yahamagawe} other {Umuseriveri yahamagawe inshuro #}}",
+    "loadOlder": "Erekana ibiganiro bya kera",
+    "back": "← Ibiganiro byose",
+    "notFound": "Iki kiganiro ntikikibaho.",
+    "detailTitle": "Ikiganiro — meza {table}",
+    "promptVersion": "prompt {version}",
+    "tokens": "tokens {input} byinjiye / {output} byasohotse",
+    "roleGuest": "Umukiriya",
+    "roleAssistant": "Umufasha",
+    "toolCall": "Yashakishije: {name}",
+    "toolResult": "Igisubizo cya {name}",
+    "toolError": "Ikosa",
+    "proposals": "Impinduka zasabwe ku byo atumije: {list}",
+    "flags": {
+      "priceNotFromTools": "Igiciro {amount} kitavuye muri menu",
+      "fallbackReply": "Igisubizo gisanzwe (AI ntiyasubije)",
+      "stepLimit": "Byahagaze: intambwe nyinshi cyane"
+    }
   }
 }

@@ -93,5 +93,44 @@
       "sent": "Byoherejwe",
       "onTheWay": "Araje"
     }
+  },
+  "chat": {
+    "open": "Baza umufasha wacu",
+    "openShort": "Baza",
+    "openLabel": "Baza umufasha wacu",
+    "title": "Baza umufasha wacu",
+    "disclaimer": "Nshobora kugufasha guhitamo no kugusaba amafunguro wongera mu byo utumije. Ni wowe wemeza buri mpinduka. Ku bijyanye n’allergie, baza abakozi.",
+    "conversationLabel": "Ikiganiro",
+    "you": "Wowe:",
+    "assistant": "Umufasha:",
+    "inputLabel": "Ubutumwa bwawe",
+    "inputPlaceholder": "Baza ibijyanye na menu…",
+    "send": "Ohereza",
+    "thinking": "Ndimo gutekereza…",
+    "remaining": "{count, plural, one {Hasigaye ubutumwa #} other {Hasigaye ubutumwa #}} kuri iyi meza",
+    "handoff": "Umuseriveri yahamagawe, araza ku meza yawe.",
+    "startAgain": "Tangira gutumiza bundi bushya",
+    "suggestions": {
+      "recommend": "Ni iki mungira inama?",
+      "vegetarian": "Hari ibitarimo inyama?",
+      "cart": "Ibyo maze gutumiza ni ibihe?"
+    },
+    "errors": {
+      "unavailable": "Umufasha ntashobora gusubiza ubu. Reba menu cyangwa uhamagare umuseriveri.",
+      "limit": "Iyi meza yakoresheje ubutumwa bwose bw’umufasha. Umuseriveri yagufasha.",
+      "busy": "Ndacyasubiza ubutumwa bwawe bwa mbere — tegereza gato.",
+      "rateLimited": "Ubutumwa bwinshi icyarimwe. Tegereza gato wongere ugerageze.",
+      "ended": "Iki gihe cyo kuri iyi meza cyarangiye."
+    },
+    "proposal": {
+      "addTitle": "Ongeraho {quantity} × {name}",
+      "removeTitle": "Kuramo {quantity} × {name}",
+      "confirmAdd": "Ongera mu byo ntumije",
+      "confirmRemove": "Kura mu byo ntumije",
+      "added": "Byongewe mu byo utumije",
+      "removed": "Byakuwe mu byo utumije",
+      "unavailable": "Ntikiboneka",
+      "lineGone": "Byamaze gukurwamo"
+    }
   }
 }

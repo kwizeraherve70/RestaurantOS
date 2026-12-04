@@ -9,6 +9,8 @@ const LINKS = [
   { href: '/admin', key: 'overview' },
   { href: '/admin/menu', key: 'menu' },
   { href: '/admin/tables', key: 'tables' },
+  { href: '/admin/ai', key: 'ai' },
+  { href: '/admin/ai/conversations', key: 'aiConversations' },
 ] as const;
 
 /** Admin section navigation (sidebar on large screens, a row of links below). */
@@ -19,7 +21,10 @@ export function AdminNav() {
     <nav aria-label={t('label')} className="lg:w-48 lg:shrink-0">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col">
         {LINKS.map((link) => {
-          const active = pathname === link.href;
+          // Conversation detail pages keep the review link active.
+          const active =
+            pathname === link.href ||
+            (link.href === '/admin/ai/conversations' && pathname.startsWith(`${link.href}/`));
           return (
             <li key={link.href}>
               <Link

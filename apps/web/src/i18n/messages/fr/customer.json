@@ -93,5 +93,44 @@
       "sent": "Envoyé",
       "onTheWay": "En route"
     }
+  },
+  "chat": {
+    "open": "Demander à notre assistant",
+    "openShort": "Demander",
+    "openLabel": "Demander à notre assistant",
+    "title": "Demandez à notre assistant",
+    "disclaimer": "Je peux vous aider à choisir et proposer des plats pour votre commande. Vous confirmez chaque changement. Pour les allergies, vérifiez auprès du personnel.",
+    "conversationLabel": "Conversation",
+    "you": "Vous :",
+    "assistant": "Assistant :",
+    "inputLabel": "Votre message",
+    "inputPlaceholder": "Posez une question sur le menu…",
+    "send": "Envoyer",
+    "thinking": "Je réfléchis…",
+    "remaining": "{count, plural, one {# message restant} other {# messages restants}} pour cette table",
+    "handoff": "Un serveur a été appelé et va venir à votre table.",
+    "startAgain": "Commencer une nouvelle commande",
+    "suggestions": {
+      "recommend": "Que me conseillez-vous ?",
+      "vegetarian": "Avez-vous des plats végétariens ?",
+      "cart": "Qu’est-ce que j’ai commandé jusqu’ici ?"
+    },
+    "errors": {
+      "unavailable": "L’assistant ne peut pas répondre pour le moment. Consultez le menu ou appelez un serveur.",
+      "limit": "Cette table a utilisé tous ses messages à l’assistant. Un serveur vous aidera volontiers.",
+      "busy": "Je réponds encore à votre dernier message — un instant.",
+      "rateLimited": "Trop de messages à la fois. Patientez un instant puis réessayez.",
+      "ended": "La session de cette table est terminée."
+    },
+    "proposal": {
+      "addTitle": "Ajouter {quantity} × {name}",
+      "removeTitle": "Retirer {quantity} × {name}",
+      "confirmAdd": "Ajouter à ma commande",
+      "confirmRemove": "Retirer de ma commande",
+      "added": "Ajouté à votre commande",
+      "removed": "Retiré de votre commande",
+      "unavailable": "Plus disponible",
+      "lineGone": "Déjà retiré"
+    }
   }
 }
