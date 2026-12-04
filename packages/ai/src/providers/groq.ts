@@ -83,7 +83,7 @@ export function toGroqMessages(
         tool_call_id: message.toolCallId,
         content: message.isError ? `ERROR: ${message.content}` : message.content,
       });
-    } else {
+    } else if (message.content !== '' || message.toolCalls.length > 0) {
       result.push({
         role: 'assistant',
         content: message.content === '' ? null : message.content,

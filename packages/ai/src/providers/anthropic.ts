@@ -112,7 +112,13 @@ export function toAnthropicMessages(
         Array.isArray(state.content)
       ) {
         // Replay Claude's own blocks unchanged (thinking signatures must survive the round trip).
-        result.push({ role: 'assistant', content: state.content as Anthropic.ContentBlockParam[] });
+        // An empty turn (e.g. a refusal) is skipped: the API rejects empty assistant content.
+        if (state.content.length > 0) {
+          result.push({
+            role: 'assistant',
+            content: state.content as Anthropic.ContentBlockParam[],
+          });
+        }
         continue;
       }
       const blocks: Anthropic.ContentBlockParam[] = [];

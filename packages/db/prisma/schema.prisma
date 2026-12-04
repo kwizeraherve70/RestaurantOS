@@ -115,9 +115,9 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  assignedTables     Table[]
-  handledAssistance  AssistanceRequest[]
-  auditLogs          AuditLog[]
+  assignedTables    Table[]
+  handledAssistance AssistanceRequest[]
+  auditLogs         AuditLog[]
 
   @@map("users")
 }
@@ -373,6 +373,10 @@ model AiConversation {
   tableSessionId String?
   orderId        String?  @unique
   locale         String
+  /// Prompt file that built `systemPrompt`, e.g. `assistant.v1`.
+  promptVersion  String?
+  /// System prompt frozen at the start, so config edits apply to new conversations only.
+  systemPrompt   String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -391,6 +395,13 @@ model AiMessage {
   content        String
   toolName       String?
   toolPayload    Json?
+  /// Which LLM produced an ASSISTANT message, and its token usage.
+  provider       String?
+  model          String?
+  inputTokens    Int?
+  outputTokens   Int?
+  /// Review warnings, e.g. `price_not_from_tools:4500`, `fallback_reply:refusal`.
+  flags          String[]      @default([])
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -402,17 +413,19 @@ model AiMessage {
 
 /// Single row per instance, managed from the admin AI screen.
 model AiConfig {
-  id              String   @id @default(cuid())
-  enabled         Boolean  @default(false)
-  persona         String?
-  tone            String?
-  languages       String[] @default(["en"])
+  id                    String   @id @default(cuid())
+  enabled               Boolean  @default(false)
+  persona               String?
+  tone                  String?
+  languages             String[] @default(["en"])
   /// Shape defined with the AI module (Phase 2).
-  upsellRules     Json?
-  featuredItemIds String[] @default([])
-  forbiddenTopics String[] @default([])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  upsellRules           Json?
+  featuredItemIds       String[] @default([])
+  forbiddenTopics       String[] @default([])
+  /// Guest messages allowed per table session (cost control).
+  maxMessagesPerSession Int      @default(30)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   @@map("ai_configs")
 }

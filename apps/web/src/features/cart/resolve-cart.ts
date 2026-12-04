@@ -1,8 +1,10 @@
-import type { MenuItem, MenuResponse, Modifier, ModifierGroup } from '@resto/shared';
+import { selectionProblem } from '@resto/shared';
+import type { CartLineProblem, MenuIndex, MenuItem, Modifier, ModifierGroup } from '@resto/shared';
 
 import type { CartLine } from './cart-store';
 
-export type CartLineProblem = 'unavailable' | 'optionUnavailable' | 'optionsChanged';
+export { indexMenu, selectionProblem } from '@resto/shared';
+export type { CartLineProblem, MenuIndex } from '@resto/shared';
 
 export interface ResolvedCartLine {
   line: CartLine;
@@ -11,44 +13,6 @@ export interface ResolvedCartLine {
   unitPrice: number;
   lineTotal: number;
   problem: CartLineProblem | null;
-}
-
-export interface MenuIndex {
-  items: Map<string, MenuItem>;
-  groups: Map<string, ModifierGroup>;
-  modifiers: Map<string, { group: ModifierGroup; modifier: Modifier }>;
-}
-
-export function indexMenu(menu: MenuResponse): MenuIndex {
-  const items = new Map<string, MenuItem>();
-  for (const category of menu.categories)
-    for (const item of category.items) items.set(item.id, item);
-  const groups = new Map(menu.modifierGroups.map((group) => [group.id, group]));
-  const modifiers = new Map<string, { group: ModifierGroup; modifier: Modifier }>();
-  for (const group of menu.modifierGroups) {
-    for (const modifier of group.modifiers) modifiers.set(modifier.id, { group, modifier });
-  }
-  return { items, groups, modifiers };
-}
-
-/** Why a set of chosen options cannot be ordered for this item, or null when it can. */
-export function selectionProblem(
-  item: MenuItem,
-  modifierIds: readonly string[],
-  index: MenuIndex,
-): CartLineProblem | null {
-  const chosen = modifierIds.map((id) => index.modifiers.get(id));
-  if (chosen.some((entry) => !entry || !item.modifierGroupIds.includes(entry.group.id))) {
-    return 'optionsChanged';
-  }
-  if (chosen.some((entry) => entry && !entry.modifier.available)) return 'optionUnavailable';
-  for (const groupId of item.modifierGroupIds) {
-    const group = index.groups.get(groupId);
-    if (!group) continue;
-    const count = chosen.filter((entry) => entry?.group.id === groupId).length;
-    if (count < group.minSelect || count > group.maxSelect) return 'optionsChanged';
-  }
-  return null;
 }
 
 /**

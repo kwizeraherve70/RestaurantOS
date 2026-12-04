@@ -144,6 +144,8 @@ async function main(): Promise<void> {
         data: {
           enabled: restaurantConfig.features.aiAssistant,
           languages: restaurantConfig.locales.enabled,
+          persona: `the friendly host of ${restaurantConfig.name}`,
+          tone: 'warm, brief and helpful',
         },
       });
     }
