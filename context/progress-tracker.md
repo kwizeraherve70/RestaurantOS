@@ -4,7 +4,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Between Phase 3 and Phase 4 — missing admin screens** (staff, order history, settings) built on `main`, not committed yet. Phases 1–3 are merged (PRs #1–#3); their translation review, device testing, live LLM check and real Dodo test checkout are still open (see Next Up).
+- **Between Phase 3 and Phase 4 — missing admin screens** (staff, order history, settings) on branch `admin-screens`, PR #4 open. Phases 1–3 are merged (PRs #1–#3); their translation review, device testing, live LLM check and real Dodo test checkout are still open (see Next Up).
 
 ## Current Goal
 
@@ -109,7 +109,7 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Pay a test order with card 4242 4242 4242 4242, then a declined card (4000 0000 0000 0002); refund one from `/admin/payments`.
   - Ask Dodo whether a restaurant (in-person meals) can use a live account before relying on it.
   - Native review of RW/FR payment strings.
-- **Admin screens sign-off:** native review of the RW/FR staff, orders and settings strings; try them on a phone; commit, push and open a PR when asked.
+- **Admin screens sign-off:** native review of the RW/FR staff, orders and settings strings; try them on a phone; merge PR #4.
 - **Phase 4** (ops & pilot) once a pilot restaurant, a VPS and a domain are available.
 
 ## Open Questions
