@@ -43,6 +43,8 @@ export interface TablesService {
   rotateQrToken(id: string, actorId: string): Promise<ManagedTable>;
   delete(id: string): Promise<void>;
   closeSession(tableId: string): Promise<void>;
+  /** Takes a waiter off all their tables (deactivated, or given another role). */
+  releaseWaiter(userId: string): Promise<number>;
 
   /** Public lookup behind the QR code; inactive tables look the same as unknown ones. */
   getGuestTable(qrToken: string): Promise<GuestTable>;
@@ -153,6 +155,8 @@ export function createTablesService(options: TablesServiceOptions): TablesServic
       });
       return toManagedTable(updated);
     },
+
+    releaseWaiter: (userId) => repository.unassignWaiter(userId),
 
     async delete(id) {
       await requireTable(id);

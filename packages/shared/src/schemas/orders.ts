@@ -167,6 +167,36 @@ export const listOrdersQuerySchema = z.object({
 
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 
+/** `GET /orders/history` — every order, newest first, for the admin order history. */
+export const orderHistoryQuerySchema = z.object({
+  /** Comma-separated statuses; all statuses when left out. */
+  status: z
+    .string()
+    .transform((value) => value.split(',').filter(Boolean))
+    .pipe(z.array(z.enum(ORDER_STATUSES)).min(1))
+    .optional(),
+  tableId: idSchema.optional(),
+  /** Order number shown on tickets. */
+  number: z.coerce.number().int().min(1).optional(),
+  /** Created at or after (ISO date-time). */
+  from: z.iso.datetime({ offset: true }).optional(),
+  /** Created before (ISO date-time). */
+  to: z.iso.datetime({ offset: true }).optional(),
+  /** Cursor: the id of the last order of the previous page. */
+  before: idSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export type OrderHistoryQuery = z.infer<typeof orderHistoryQuerySchema>;
+
+export const orderHistoryResponseSchema = z.object({
+  orders: z.array(orderSchema),
+  /** Pass as `before` for the next page; null on the last page. */
+  nextCursor: z.string().nullable(),
+});
+
+export type OrderHistoryResponse = z.infer<typeof orderHistoryResponseSchema>;
+
 // ─── Realtime payloads ────────────────────────────────────────────────────
 
 /** `order.created`: the full order, so the kitchen can render the ticket without a fetch. */

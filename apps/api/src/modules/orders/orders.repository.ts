@@ -56,6 +56,17 @@ export interface OrderFilter {
   limit: number;
 }
 
+export interface OrderHistoryFilter {
+  statuses?: readonly OrderStatus[];
+  tableId?: string;
+  number?: number;
+  from?: Date;
+  to?: Date;
+  /** Id of the last order of the previous page. */
+  before?: string;
+  limit: number;
+}
+
 export interface StatusChange {
   from: OrderStatus;
   to: OrderStatus;
@@ -82,6 +93,8 @@ export interface OrdersRepository {
   findById(id: string): Promise<StoredOrder | null>;
   findByClientRequestId(clientRequestId: string): Promise<StoredOrder | null>;
   list(filter: OrderFilter): Promise<StoredOrder[]>;
+  /** Newest first (createdAt, then id), up to `limit + 1` rows so callers can tell if more exist. */
+  history(filter: OrderHistoryFilter): Promise<StoredOrder[]>;
   /**
    * Compare-and-set: applies the change only if the order is still in `change.from`.
    * Returns null when another request changed it first.
@@ -202,6 +215,35 @@ export function createOrdersRepository(prisma: PrismaClient): OrdersRepository {
         include: orderInclude,
         orderBy: { createdAt: 'asc' },
         take: limit,
+      });
+      return rows.map(toStored);
+    },
+
+    async history({ statuses, tableId, number, from, to, before, limit }) {
+      const cursor = before
+        ? await prisma.order.findUnique({
+            where: { id: before },
+            select: { id: true, createdAt: true },
+          })
+        : null;
+      const rows = await prisma.order.findMany({
+        where: {
+          ...(statuses ? { status: { in: [...statuses] } } : {}),
+          tableId,
+          number,
+          createdAt: { gte: from, lt: to },
+          ...(cursor
+            ? {
+                OR: [
+                  { createdAt: { lt: cursor.createdAt } },
+                  { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+                ],
+              }
+            : {}),
+        },
+        include: orderInclude,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: limit + 1,
       });
       return rows.map(toStored);
     },

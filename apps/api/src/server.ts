@@ -14,6 +14,8 @@ import { createAiRepository } from '@/modules/ai/ai.repository';
 import { createAiService } from '@/modules/ai/ai.service';
 import { createAuthRepository } from '@/modules/auth/auth.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
+import { createStaffRepository } from '@/modules/auth/staff.repository';
+import { createStaffService } from '@/modules/auth/staff.service';
 import { createMenuRepository } from '@/modules/menu/menu.repository';
 import { createMenuService } from '@/modules/menu/menu.service';
 import { createOrdersRepository } from '@/modules/orders/orders.repository';
@@ -87,6 +89,10 @@ async function main(): Promise<void> {
     staff: authService,
     orders: ordersService,
   });
+  const staffService = createStaffService({
+    repository: createStaffRepository(prisma),
+    floor: tablesService,
+  });
 
   const serviceService = createServiceService({
     repository: createServiceRepository(prisma),
@@ -124,6 +130,7 @@ async function main(): Promise<void> {
   const app = createApp({
     restaurantConfig,
     authService,
+    staffService,
     menuService,
     tablesService,
     ordersService,

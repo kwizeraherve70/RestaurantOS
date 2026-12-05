@@ -8,6 +8,8 @@ export interface AuthUserRecord {
   role: Role;
   active: boolean;
   passwordHash: string;
+  /** Sessions issued before this moment are no longer accepted. */
+  passwordChangedAt: Date | null;
 }
 
 export interface AuthRepository {
@@ -25,6 +27,7 @@ const authUserSelect = {
   role: true,
   active: true,
   passwordHash: true,
+  passwordChangedAt: true,
 } as const;
 
 export function createAuthRepository(prisma: PrismaClient): AuthRepository {

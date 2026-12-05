@@ -9,6 +9,8 @@ import type {
   ChangeOrderStatusInput,
   GuestSessionResponse,
   ListOrdersQuery,
+  OrderHistoryQuery,
+  OrderHistoryResponse,
   MenuItem,
   MenuResponse,
   Modifier,
@@ -70,6 +72,8 @@ export interface OrdersService {
   listForSession(tableSessionId: string): Promise<Order[]>;
   getForSession(tableSessionId: string, orderId: string): Promise<Order>;
   list(query: ListOrdersQuery): Promise<Order[]>;
+  /** Every order, newest first, a page at a time (admin order history). */
+  history(query: OrderHistoryQuery): Promise<OrderHistoryResponse>;
   get(orderId: string): Promise<Order>;
   changeStatus(orderId: string, input: ChangeOrderStatusInput, actor: OrderActor): Promise<Order>;
   countUnfinishedForSession(tableSessionId: string): Promise<number>;
@@ -306,6 +310,21 @@ export function createOrdersService(options: OrdersServiceOptions): OrdersServic
         limit: query.limit,
       });
       return orders.map((stored) => stored.order);
+    },
+
+    async history(query) {
+      const rows = await repository.history({
+        statuses: query.status,
+        tableId: query.tableId,
+        number: query.number,
+        from: query.from ? new Date(query.from) : undefined,
+        to: query.to ? new Date(query.to) : undefined,
+        before: query.before,
+        limit: query.limit,
+      });
+      const page = rows.slice(0, query.limit).map((stored) => stored.order);
+      const hasMore = rows.length > query.limit;
+      return { orders: page, nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null };
     },
 
     async get(orderId) {

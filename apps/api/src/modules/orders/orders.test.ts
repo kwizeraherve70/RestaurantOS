@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { orderSchema, REALTIME_EVENTS, ROLES } from '@resto/shared';
+import { orderHistoryResponseSchema, orderSchema, REALTIME_EVENTS, ROLES } from '@resto/shared';
 import type { Order, OrderStatus, Role } from '@resto/shared';
 
 import { FAKE_QR } from '@/test/fake-tables-repository';
@@ -506,5 +506,80 @@ describe('closing a table session', () => {
       await setStatus(testApp, role, order.id, status);
     }
     expect((await close()).status).toBe(204);
+  });
+});
+
+describe('GET /orders/history', () => {
+  async function seedOrders(testApp: TestApp) {
+    const t1 = await seatGuest(testApp);
+    const t2 = await seatGuest(testApp, FAKE_QR.t2);
+    // Fake orders are created one second apart, in this order: #1 T1, #2 T2, #3 T1, #4 T2.
+    for (const cookie of [t1, t2, t1, t2]) await placeOrder(testApp, cookie);
+    await setStatus(testApp, 'manager', 'order_2', 'CANCELLED', 'Guest left');
+  }
+
+  it.each(ROLES)('%s access', async (role) => {
+    const testApp = createTestApp();
+    const response = await request(testApp.app)
+      .get(`${BASE}/history`)
+      .set('Authorization', await bearer(testApp, role));
+    expect(response.status).toBe(role === 'manager' || role === 'owner' ? 200 : 403);
+  });
+
+  it('lists every order newest first, finished ones included', async () => {
+    const testApp = createTestApp();
+    await seedOrders(testApp);
+    const response = await request(testApp.app)
+      .get(`${BASE}/history`)
+      .set('Authorization', await bearer(testApp, 'owner'));
+    expect(orderHistoryResponseSchema.parse(response.body)).toMatchObject({
+      orders: [{ number: 4 }, { number: 3 }, { number: 2, status: 'CANCELLED' }, { number: 1 }],
+      nextCursor: null,
+    });
+  });
+
+  it('pages with a cursor', async () => {
+    const testApp = createTestApp();
+    await seedOrders(testApp);
+    const auth = await bearer(testApp, 'manager');
+    const first = await request(testApp.app)
+      .get(`${BASE}/history?limit=3`)
+      .set('Authorization', auth);
+    expect(first.body.orders.map((order: Order) => order.number)).toEqual([4, 3, 2]);
+    expect(first.body.nextCursor).toBe('order_2');
+    const second = await request(testApp.app)
+      .get(`${BASE}/history?limit=3&before=${first.body.nextCursor}`)
+      .set('Authorization', auth);
+    expect(second.body).toMatchObject({ orders: [{ number: 1 }], nextCursor: null });
+  });
+
+  it('filters by status, table, number and time range', async () => {
+    const testApp = createTestApp();
+    await seedOrders(testApp);
+    const auth = await bearer(testApp, 'manager');
+    const numbers = async (query: string) =>
+      (
+        await request(testApp.app).get(`${BASE}/history?${query}`).set('Authorization', auth)
+      ).body.orders.map((order: Order) => order.number);
+
+    expect(await numbers('status=CANCELLED')).toEqual([2]);
+    expect(await numbers('status=PLACED,CANCELLED&tableId=table_2')).toEqual([4, 2]);
+    expect(await numbers('number=3')).toEqual([3]);
+    expect(
+      await numbers(
+        `from=${encodeURIComponent('2026-12-03T12:00:02Z')}&to=${encodeURIComponent('2026-12-03T12:00:04Z')}`,
+      ),
+    ).toEqual([3, 2]);
+  });
+
+  it('rejects bad filters', async () => {
+    const testApp = createTestApp();
+    const auth = await bearer(testApp, 'manager');
+    for (const query of ['status=NOPE', 'limit=0', 'limit=101', 'from=yesterday', 'number=-1']) {
+      const response = await request(testApp.app)
+        .get(`${BASE}/history?${query}`)
+        .set('Authorization', auth);
+      expect(response.status, query).toBe(400);
+    }
   });
 });

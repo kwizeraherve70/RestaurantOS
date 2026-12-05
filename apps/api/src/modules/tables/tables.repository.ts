@@ -45,6 +45,8 @@ export interface TablesRepository {
   /** True once the table has any session, order or assistance request. */
   hasHistory(id: string): Promise<boolean>;
   delete(id: string): Promise<void>;
+  /** Clears the waiter from every table they are assigned to; returns how many. */
+  unassignWaiter(userId: string): Promise<number>;
 
   /**
    * Returns the table's open session, opening one if there is none. Serialised per table with
@@ -132,6 +134,13 @@ export function createTablesRepository(prisma: PrismaClient): TablesRepository {
     },
     async delete(id) {
       await prisma.table.delete({ where: { id } });
+    },
+    async unassignWaiter(userId) {
+      const { count } = await prisma.table.updateMany({
+        where: { assignedWaiterId: userId },
+        data: { assignedWaiterId: null },
+      });
+      return count;
     },
 
     openOrJoinSession(tableId) {
