@@ -7,7 +7,10 @@
     "tables": "Tables & QR codes",
     "ai": "AI assistant",
     "aiConversations": "AI conversations",
-    "payments": "Payments"
+    "payments": "Payments",
+    "orders": "Orders",
+    "staff": "Staff",
+    "settings": "Settings"
   },
   "overview": {
     "title": "Today",
@@ -40,6 +43,18 @@
       "payments": {
         "title": "Payments",
         "body": "Cash, mobile money, card and online payments; refunds and checks."
+      },
+      "orders": {
+        "title": "Orders",
+        "body": "Every order, past and present, with its items and payments."
+      },
+      "staff": {
+        "title": "Staff",
+        "body": "Accounts, roles and passwords for your team."
+      },
+      "settings": {
+        "title": "Settings",
+        "body": "Tax, service charge and opening hours."
       }
     }
   },
@@ -58,7 +73,8 @@
   "errors": {
     "conflict": "Not possible: {message}",
     "validation": "Some values are not valid. Check the form.",
-    "notFound": "It no longer exists. The list has been refreshed."
+    "notFound": "It no longer exists. The list has been refreshed.",
+    "forbidden": "You are not allowed to do this. Ask the owner."
   },
   "menu": {
     "title": "Menu",
@@ -260,5 +276,156 @@
     "reasonRequired": "Give a reason.",
     "showAllIssues": "Show all {count}",
     "showFewer": "Show fewer"
+  },
+  "staff": {
+    "title": "Staff",
+    "add": "Add staff member",
+    "edit": "Edit {name}",
+    "empty": "No staff accounts yet.",
+    "name": "Name",
+    "email": "Email (used to sign in)",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "lastLogin": "Last sign-in",
+    "actions": "Actions",
+    "never": "Never",
+    "you": "(you)",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "tables": "{count, plural, one {# table} other {# tables}}",
+    "emailInvalid": "Enter a valid email address.",
+    "firstPassword": "First password",
+    "firstPasswordHint": "Give this password to the person in private. They sign in with their email and this password.",
+    "passwordTooShort": "Use at least {min} characters.",
+    "ownRoleLocked": "You can’t change your own role.",
+    "managerLimits": "As a manager you can manage kitchen and waiter accounts. Only the owner can manage owners and managers.",
+    "ownerOnly": "Owner only",
+    "resetPassword": "Reset password",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateConfirm": "Deactivate {name}? They are signed out at once and can’t sign in until reactivated.",
+    "deactivateConfirmTables": "Deactivate {name}? They are signed out at once, and {count, plural, one {their # table goes} other {their # tables go}} to all waiters until you assign a new waiter.",
+    "reactivateConfirm": "Reactivate {name}? They can sign in again with their current password.",
+    "deactivated": "{name} is deactivated.",
+    "reactivated": "{name} can sign in again.",
+    "passwordTitle": "New password for {name}",
+    "passwordHint": "They are signed out on every device and sign in again with the new password. Give it to them in private.",
+    "passwordHintSelf": "You are signed out on every device, including this one, and sign in again with the new password.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "passwordMismatch": "The two passwords are different.",
+    "passwordReset": "The password of {name} has been changed."
+  },
+  "orders": {
+    "title": "Orders",
+    "number": "Order number",
+    "numberPlaceholder": "e.g. 42",
+    "period": "Period",
+    "periods": {
+      "day": "Last 24 hours",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "all": "All time"
+    },
+    "status": "Status",
+    "table": "Table",
+    "all": "All",
+    "empty": "No orders match these filters.",
+    "orderColumn": "Order",
+    "time": "Placed",
+    "total": "Total",
+    "paid": "Paid",
+    "actions": "Actions",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "view": "View",
+    "viewOrder": "View order #{number}",
+    "loadMore": "Show more orders",
+    "detailTitle": "Order #{number}",
+    "detailLoading": "Order",
+    "tableLabel": "Table {label}",
+    "viaAssistant": "Via AI assistant",
+    "items": "Items",
+    "orderNote": "Note:",
+    "subtotal": "Subtotal",
+    "serviceCharge": "Service charge",
+    "tax": "Tax",
+    "timeline": "Timeline",
+    "cancelReason": "Cancel reason:",
+    "payments": "Payments",
+    "noPayments": "No payments recorded.",
+    "cancelOrder": "Cancel order",
+    "events": {
+      "createdAt": "Created",
+      "placedAt": "Sent to kitchen",
+      "acceptedAt": "Accepted",
+      "preparingAt": "Preparing",
+      "readyAt": "Ready",
+      "servedAt": "Served",
+      "completedAt": "Completed",
+      "cancelledAt": "Cancelled"
+    },
+    "cancel": {
+      "title": "Cancel order #{number}",
+      "reason": "Reason (the guest sees this)",
+      "reasonPlaceholder": "e.g. guest left",
+      "reasonRequired": "Give a reason.",
+      "confirm": "Cancel order"
+    },
+    "cancelPaidHint": "This order has payments. After cancelling, refund or void them in Payments."
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Settings saved. New orders use them; orders already placed keep their totals.",
+    "pricing": {
+      "title": "Tax and service charge",
+      "body": "Applied to new orders. Both are worked out on the order subtotal.",
+      "tax": "Tax (%)",
+      "serviceCharge": "Service charge (%)",
+      "includesTax": "Menu prices already include tax",
+      "rateInvalid": "Enter a number from 0 to {max}, with up to 2 decimals."
+    },
+    "hours": {
+      "title": "Opening hours",
+      "body": "Times in the restaurant’s time zone ({timezone}). Shown to staff only for now.",
+      "enable": "Set opening hours",
+      "open": "Open",
+      "closed": "Closed",
+      "opensAt": "{day}: opens at",
+      "closesAt": "{day}: closes at",
+      "nextDay": "next day",
+      "remove": "Remove",
+      "addInterval": "Add hours",
+      "invalid": "Opening and closing times must differ.",
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "setup": {
+      "title": "Installation setup",
+      "body": "Set when your system was installed. Contact your provider to change these.",
+      "name": "Restaurant name",
+      "currency": "Currency",
+      "timezone": "Time zone",
+      "languages": "Guest languages",
+      "paymentMode": "When guests pay",
+      "onlinePayments": "Online payments",
+      "aiAssistant": "AI assistant",
+      "brandColor": "Brand colour",
+      "modes": {
+        "PAY_FIRST": "Before the kitchen starts",
+        "PAY_AFTER": "After the meal"
+      },
+      "modeFallback": "{effective} (set to “{configured}”, but online payments are not ready)",
+      "on": "On",
+      "off": "Off",
+      "notConfigured": "On, but not configured — guests pay at the table"
+    }
   }
 }

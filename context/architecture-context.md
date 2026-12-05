@@ -120,6 +120,10 @@ New orders start `PLACED`, or `PENDING_PAYMENT` only when `ordering.paymentMode`
 | `/[locale]/waiter` | Waiter dashboard | waiter, manager, owner |
 | `/[locale]/admin`, `/admin/menu`, `/admin/tables` | Admin overview; menu + options editor; tables, waiter assignment, QR codes | manager, owner |
 | `/[locale]/admin/ai`, `/admin/ai/conversations[/:id]` | AI assistant settings; conversation log review (tool calls, flags, tokens) | manager, owner |
+| `/[locale]/admin/payments` | Payments, reconciliation, refunds/voids | manager, owner |
+| `/[locale]/admin/orders` | Order history (filters, paging) and order detail with cancel | manager, owner |
+| `/[locale]/admin/staff` | Staff accounts: add, edit, roles, deactivate, reset password | manager, owner (managers: kitchen/waiter accounts only) |
+| `/[locale]/admin/settings` | Tax, service charge, opening hours; read-only installation setup | manager, owner |
 
 API is served under `/api/v1/*`; sockets under `/socket.io` (no trailing slash; `addTrailingSlash: false` on both ends). In dev, Next.js rewrites both to the API; in Docker, Caddy does.
 
@@ -133,6 +137,8 @@ QR codes encode `<origin>/t/<qrToken>` without a locale, so the guest's browser 
 | `GET /health` | public |
 | `GET /restaurant` — name, currency, timezone, locales, effective payment mode, pricing settings | public |
 | `GET /staff?role=` — active staff (id, name, role) for pickers | manager, owner |
+| `GET /staff/manage` (every account, contact, status, last sign-in, assigned tables), `POST /staff` `{ name, email, phone?, role, password ≥10 }`, `PATCH /staff/:id` `{ name?, email?, phone?, role?, active? }`, `POST /staff/:id/password` `{ password }` (204) — 409 on a duplicate email; 403 when a manager targets an owner/manager or gives those roles, or anyone changes their own role / deactivates themselves | manager, owner |
+| `GET /restaurant/settings` (pricing, opening hours, read-only config summary), `PUT /restaurant/settings` `{ taxRateBps?, serviceChargeBps? (0–5000), pricesIncludeTax?, openingHours? }` | manager, owner |
 | `GET /menu` — customer view: visible categories + items (sold-out items stay listed with `available: false`), only the modifier groups those items use | public |
 | `GET /menu/manage` — everything, including hidden | kitchen, manager, owner |
 | `PUT /menu/items/:id/availability`, `PUT /menu/modifiers/:id/availability` — body `{ available }` | kitchen, manager, owner |
@@ -150,6 +156,7 @@ QR codes encode `<origin>/t/<qrToken>` without a locale, so the guest's browser 
 | `POST /orders/guest` — place an order for the guest's session; body `{ items: [{ menuItemId, quantity, modifierIds, notes? }], notes?, clientRequestId? }`; client prices are ignored; 201 new / 200 replay of the same `clientRequestId`; `ITEM_UNAVAILABLE` (409, details name the item/option) when sold out or off the menu | guest cookie, rate-limited 30/min/IP |
 | `GET /orders/guest`, `GET /orders/guest/:id`, `POST /orders/guest/:id/cancel` — own session only; others' orders 404 | guest cookie |
 | `GET /orders` — `?status=A,B&tableId&tableSessionId&includeFinished&limit` (default: unfinished, oldest first) | kitchen, waiter, manager, owner |
+| `GET /orders/history` — `?status=A,B&tableId&number&from&to&before&limit` (all statuses, newest first, ≤100 per page; `nextCursor` = id to pass as `before`) | manager, owner |
 | `GET /orders/:id`, `POST /orders/:id/status` `{ status, reason? }` — role rules from the state machine | kitchen, waiter, manager, owner |
 
 | `POST /service/guest/requests` `{ type: CALL_WAITER \| BILL \| HELP, note? }` — 201 new; 200 returns the session's already-active request of that type (no duplicates) | guest cookie, rate-limited 30/min/IP |
@@ -176,7 +183,11 @@ Assistance events: `assistance.requested`, `assistance.acknowledged`, `assistanc
 
 Order events: `order.created` (full order) → `admin` + `table:{sessionId}` on creation, and → `kitchen` + the waiter room once the order is `PLACED`; `order.status_changed` → `kitchen`, `admin`, waiter room, `table:{sessionId}`; `order.ready` → waiter room. The waiter room is `waiter:{assignedWaiterId}`, or `waiters` when the table has no assigned waiter.
 
-Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog` row in the same transaction. Request/response shapes live in `packages/shared/src/schemas/menu.ts`.
+Menu price changes (`MenuItem.price`, `Modifier.priceDelta`) write an `AuditLog` row in the same transaction.
+
+**Staff accounts** (`auth` module, `staff.service.ts`): owners manage every account; managers only kitchen and waiter accounts and can only give those roles (`manageableRoles` in `@resto/shared`). Nobody changes their own role or deactivates themselves, so an active owner always remains. Sessions are re-checked on every request (deactivation and role changes apply at once); a password reset sets `User.passwordChangedAt` and sessions issued before it are rejected. A waiter who is deactivated or given another role is first taken off their tables (`tablesService.releaseWaiter`) so new orders go to the `waiters` room. Audited: `staff.created`, `staff.updated` (changed fields), `staff.password_reset`, `restaurant.settings_updated`.
+
+**Restaurant settings:** tax, service charge, prices-include-tax and opening hours (`{ mon…sun: [{ open, close }] }`, HH:MM in the restaurant time zone, ≤3 intervals a day, close before open = past midnight; stored only, not enforced yet) live on the `Restaurant` row and are edited in admin. Identity, branding, payment mode and feature flags stay in the config file (invariant 2). Request/response shapes live in `packages/shared/src/schemas/menu.ts`.
 
 **Guest sessions:** scanning a QR code joins the table's single open `TableSession` (a row lock on the table serialises concurrent scans, so a party always shares one session). The guest gets an anonymous JWT in the httpOnly `resto_guest` cookie (issuer `restaurantos-guest`, audience = restaurant slug, 12 h), issued by the auth service; staff and guest tokens are never interchangeable. `requireGuestSession` re-checks on every request that the session is still OPEN and the table active, so closing a session or deactivating a table cuts guests off immediately. QR tokens are 18 random bytes (base64url, 24 chars); rotating one is audited (`table.qr_rotated`) and only stops the printed code — seated guests keep their session.
 

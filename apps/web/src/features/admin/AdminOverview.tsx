@@ -19,10 +19,13 @@ export function AdminOverview() {
     { key: 'openRequests', value: requests.data?.requests.length },
   ] as const;
   const links = [
+    { href: '/admin/orders', key: 'orders' },
     { href: '/admin/menu', key: 'menu' },
     { href: '/admin/tables', key: 'tables' },
+    { href: '/admin/staff', key: 'staff' },
     { href: '/admin/payments', key: 'payments' },
     { href: '/admin/ai', key: 'ai' },
+    { href: '/admin/settings', key: 'settings' },
     { href: '/kitchen', key: 'kitchen' },
     { href: '/waiter', key: 'waiter' },
   ] as const;

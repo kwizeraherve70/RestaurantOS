@@ -15,12 +15,15 @@ import {
   guestCheckoutResponseSchema,
   guestPaymentSchema,
   guestSessionResponseSchema,
+  managedStaffListResponseSchema,
+  managedStaffSchema,
   managedTableListResponseSchema,
   managedTableSchema,
   menuItemSchema,
   menuResponseSchema,
   modifierGroupSchema,
   modifierSchema,
+  orderHistoryResponseSchema,
   orderListResponseSchema,
   orderPaymentsResponseSchema,
   orderSchema,
@@ -28,6 +31,7 @@ import {
   paymentSchema,
   publicRestaurantSchema,
   reconciliationResponseSchema,
+  restaurantSettingsSchema,
   staffListResponseSchema,
   staffTableListResponseSchema,
 } from '@resto/shared';
@@ -39,14 +43,17 @@ import type {
   CreateMenuItemInput,
   CreateModifierGroupInput,
   CreateModifierInput,
+  CreateStaffInput,
   CreateTableInput,
   GuestChatInput,
   ListPaymentsQuery,
   LoginRequest,
+  OrderHistoryQuery,
   OrderStatus,
   PaymentReasonInput,
   PlaceOrderInput,
   RecordPaymentInput,
+  ResetStaffPasswordInput,
   Role,
   StartCheckoutInput,
   UpdateAiConfigInput,
@@ -54,6 +61,8 @@ import type {
   UpdateMenuItemInput,
   UpdateModifierGroupInput,
   UpdateModifierInput,
+  UpdateRestaurantSettingsInput,
+  UpdateStaffInput,
   UpdateTableInput,
 } from '@resto/shared';
 
@@ -113,6 +122,18 @@ async function request<S extends z.ZodType>(
   return schema.parse(await response.json());
 }
 
+/** Query string from the defined, non-empty values only. */
+function queryString(query: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams(
+    Object.entries(query)
+      .filter(
+        (entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== '',
+      )
+      .map(([key, value]) => [key, String(value)]),
+  ).toString();
+  return params ? `?${params}` : '';
+}
+
 async function sendOnly(path: string, options: RequestOptions): Promise<void> {
   await send(path, options);
 }
@@ -130,11 +151,21 @@ export const api = {
 
   restaurant: {
     get: () => request('/restaurant', publicRestaurantSchema),
+    settings: () => request('/restaurant/settings', restaurantSettingsSchema),
+    updateSettings: (input: UpdateRestaurantSettingsInput) =>
+      request('/restaurant/settings', restaurantSettingsSchema, { method: 'PUT', body: input }),
   },
 
   staff: {
     list: (role?: Role) =>
       request(role ? `/staff?role=${role}` : '/staff', staffListResponseSchema),
+    manage: () => request('/staff/manage', managedStaffListResponseSchema),
+    create: (input: CreateStaffInput) =>
+      request('/staff', managedStaffSchema, { method: 'POST', body: input }),
+    update: (staffId: string, input: UpdateStaffInput) =>
+      request(`/staff/${id(staffId)}`, managedStaffSchema, { method: 'PATCH', body: input }),
+    resetPassword: (staffId: string, input: ResetStaffPasswordInput) =>
+      sendOnly(`/staff/${id(staffId)}/password`, { method: 'POST', body: input }),
   },
 
   menu: {
@@ -218,6 +249,9 @@ export const api = {
         statuses ? `/orders?status=${statuses.join(',')}` : '/orders',
         orderListResponseSchema,
       ),
+    history: (query: Partial<Omit<OrderHistoryQuery, 'status'>> & { status?: string } = {}) =>
+      request(`/orders/history${queryString(query)}`, orderHistoryResponseSchema),
+    get: (orderId: string) => request(`/orders/${id(orderId)}`, orderSchema),
     changeStatus: (orderId: string, input: ChangeOrderStatusInput) =>
       request(`/orders/${id(orderId)}/status`, orderSchema, { method: 'POST', body: input }),
   },
@@ -300,6 +334,12 @@ export const queryKeys = {
   aiConversations: ['ai', 'conversations'] as const,
   aiConversation: (conversationId: string) => ['ai', 'conversations', conversationId] as const,
   staff: (role?: Role) => ['staff', role ?? 'all'] as const,
+  staffManage: ['staff', 'manage'] as const,
+  restaurantSettings: ['restaurant', 'settings'] as const,
+  /** Prefix of every order-history query. */
+  orderHistory: ['orders', 'history'] as const,
+  orderHistoryPage: (filters: object) => ['orders', 'history', filters] as const,
+  order: (orderId: string) => ['orders', 'detail', orderId] as const,
   /** Prefix of every payments query; invalidate this on `payment.updated`. */
   payments: ['payments'] as const,
   paymentList: (filters: object) => ['payments', 'list', filters] as const,
