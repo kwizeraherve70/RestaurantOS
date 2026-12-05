@@ -13,6 +13,8 @@ export interface CancelOrderDialogProps {
   onClose: () => void;
   onConfirm: (reason: string) => void;
   pending: boolean;
+  /** Message namespace; the admin order screen says "cancel" rather than "reject". */
+  messages?: 'kitchen.cancel' | 'admin.orders.cancel';
 }
 
 /** Staff must give a reason to cancel; it is shown to the guest and audited. */
@@ -21,8 +23,9 @@ export function CancelOrderDialog({
   onClose,
   onConfirm,
   pending,
+  messages = 'kitchen.cancel',
 }: CancelOrderDialogProps) {
-  const t = useTranslations('kitchen.cancel');
+  const t = useTranslations(messages);
   const tCommon = useTranslations('common');
   const [reason, setReason] = useState('');
   const [showError, setShowError] = useState(false);

@@ -7,7 +7,10 @@
     "tables": "Ameza na kode za QR",
     "ai": "Umufasha wa AI",
     "aiConversations": "Ibiganiro bya AI",
-    "payments": "Ubwishyu"
+    "payments": "Ubwishyu",
+    "orders": "Ibyatumijwe",
+    "staff": "Abakozi",
+    "settings": "Igenamiterere"
   },
   "overview": {
     "title": "Uyu munsi",
@@ -40,6 +43,18 @@
       "payments": {
         "title": "Ubwishyu",
         "body": "Amafaranga mu ntoki, mobile money, ikarita n’ubwishyu bwo kuri interineti; gusubiza no kugenzura."
+      },
+      "orders": {
+        "title": "Ibyatumijwe",
+        "body": "Ibyatumijwe byose, ibyashize n’ibiriho, n’ibyo birimo n’ubwishyu."
+      },
+      "staff": {
+        "title": "Abakozi",
+        "body": "Konti, inshingano n’ijambo ry’ibanga ry’abakozi bawe."
+      },
+      "settings": {
+        "title": "Igenamiterere",
+        "body": "Umusoro, amafaranga ya serivisi n’amasaha yo gufungura."
       }
     }
   },
@@ -58,7 +73,8 @@
   "errors": {
     "conflict": "Ntibishoboka: {message}",
     "validation": "Hari ibyanditswe bitemewe. Reba ifishi.",
-    "notFound": "Ntibikibaho. Urutonde rwavuguruwe."
+    "notFound": "Ntibikibaho. Urutonde rwavuguruwe.",
+    "forbidden": "Ntiwemerewe gukora ibi. Baza nyir’iresitora."
   },
   "menu": {
     "title": "Menu",
@@ -260,5 +276,156 @@
     "reasonRequired": "Andika impamvu.",
     "showAllIssues": "Erekana byose ({count})",
     "showFewer": "Erekana bike"
+  },
+  "staff": {
+    "title": "Abakozi",
+    "add": "Ongeraho umukozi",
+    "edit": "Hindura {name}",
+    "empty": "Nta konti z’abakozi ziriho.",
+    "name": "Izina",
+    "email": "Imeyili (yinjiriraho)",
+    "phone": "Telefoni",
+    "role": "Inshingano",
+    "status": "Uko bimeze",
+    "lastLogin": "Aheruka kwinjira",
+    "actions": "Ibikorwa",
+    "never": "Ntarinjira",
+    "you": "(wowe)",
+    "active": "Arakora",
+    "inactive": "Yahagaritswe",
+    "tables": "{count, plural, one {ameza #} other {ameza #}}",
+    "emailInvalid": "Andika imeyili nyayo.",
+    "firstPassword": "Ijambo ry’ibanga rya mbere",
+    "firstPasswordHint": "Ha uyu muntu iri jambo ry’ibanga mu ibanga. Yinjira akoresheje imeyili ye n’iri jambo ry’ibanga.",
+    "passwordTooShort": "Koresha nibura inyuguti {min}.",
+    "ownRoleLocked": "Ntushobora guhindura inshingano zawe.",
+    "managerLimits": "Nk’umuyobozi, ucunga konti z’igikoni n’abaseriveri. Nyir’iresitora wenyine ni we ucunga ba nyir’iresitora n’abayobozi.",
+    "ownerOnly": "Nyir’iresitora gusa",
+    "resetPassword": "Hindura ijambo ry’ibanga",
+    "deactivate": "Hagarika",
+    "reactivate": "Subiza",
+    "deactivateConfirm": "Guhagarika {name}? Ahita asohoka kandi ntashobora kwinjira kugeza asubijweho.",
+    "deactivateConfirmTables": "Guhagarika {name}? Ahita asohoka, kandi ameza ye {count} ahabwa abaseriveri bose kugeza ushyizeho undi museriveri.",
+    "reactivateConfirm": "Gusubiza {name}? Azongera yinjire akoresheje ijambo ry’ibanga asanzwe.",
+    "deactivated": "{name} yahagaritswe.",
+    "reactivated": "{name} ashobora kongera kwinjira.",
+    "passwordTitle": "Ijambo ry’ibanga rishya rya {name}",
+    "passwordHint": "Asohorwa kuri telefoni n’imashini zose, akongera kwinjira n’ijambo ry’ibanga rishya. Rimuhe mu ibanga.",
+    "passwordHintSelf": "Usohorwa ku bikoresho byose, harimo n’iki, ukongera kwinjira n’ijambo ry’ibanga rishya.",
+    "newPassword": "Ijambo ry’ibanga rishya",
+    "confirmPassword": "Ongera wandike ijambo ry’ibanga rishya",
+    "passwordMismatch": "Amagambo y’ibanga yombi ntabwo ari amwe.",
+    "passwordReset": "Ijambo ry’ibanga rya {name} ryahinduwe."
+  },
+  "orders": {
+    "title": "Ibyatumijwe",
+    "number": "Nimero y’ibyatumijwe",
+    "numberPlaceholder": "urugero: 42",
+    "period": "Igihe",
+    "periods": {
+      "day": "Amasaha 24 ashize",
+      "week": "Iminsi 7 ishize",
+      "month": "Iminsi 30 ishize",
+      "all": "Byose"
+    },
+    "status": "Uko bimeze",
+    "table": "Ameza",
+    "all": "Byose",
+    "empty": "Nta byatumijwe bihuye n’ibyo washakishije.",
+    "orderColumn": "Ibyatumijwe",
+    "time": "Igihe byatumirijwe",
+    "total": "Igiteranyo",
+    "paid": "Byishyuwe",
+    "actions": "Ibikorwa",
+    "itemCount": "{count, plural, one {ikintu #} other {ibintu #}}",
+    "view": "Reba",
+    "viewOrder": "Reba ibyatumijwe nº {number}",
+    "loadMore": "Erekana ibindi",
+    "detailTitle": "Ibyatumijwe nº {number}",
+    "detailLoading": "Ibyatumijwe",
+    "tableLabel": "Ameza {label}",
+    "viaAssistant": "Binyuze ku mufasha wa AI",
+    "items": "Ibyatumijwe",
+    "orderNote": "Icyitonderwa:",
+    "subtotal": "Igiteranyo gito",
+    "serviceCharge": "Amafaranga ya serivisi",
+    "tax": "Umusoro",
+    "timeline": "Uko byagenze",
+    "cancelReason": "Impamvu yo guhagarika:",
+    "payments": "Ubwishyu",
+    "noPayments": "Nta bwishyu bwanditswe.",
+    "cancelOrder": "Hagarika ibyatumijwe",
+    "events": {
+      "createdAt": "Byakozwe",
+      "placedAt": "Byoherejwe mu gikoni",
+      "acceptedAt": "Byemewe",
+      "preparingAt": "Biri gutegurwa",
+      "readyAt": "Byateguwe",
+      "servedAt": "Byagaburiwe",
+      "completedAt": "Byarangiye",
+      "cancelledAt": "Byahagaritswe"
+    },
+    "cancel": {
+      "title": "Guhagarika ibyatumijwe nº {number}",
+      "reason": "Impamvu (umukiriya arayibona)",
+      "reasonPlaceholder": "urugero: umukiriya yagiye",
+      "reasonRequired": "Andika impamvu.",
+      "confirm": "Hagarika ibyatumijwe"
+    },
+    "cancelPaidHint": "Ibi byatumijwe byarishyuwe. Nyuma yo kubihagarika, subiza amafaranga cyangwa uhagarike ubwishyu muri Ubwishyu."
+  },
+  "settings": {
+    "title": "Igenamiterere",
+    "saved": "Byabitswe. Ibyatumijwe bishya ni byo bizabikoresha; ibyamaze gutumizwa bigumana ibiteranyo byabyo.",
+    "pricing": {
+      "title": "Umusoro n’amafaranga ya serivisi",
+      "body": "Bikoreshwa ku byatumijwe bishya, bibarirwa ku giteranyo gito.",
+      "tax": "Umusoro (%)",
+      "serviceCharge": "Amafaranga ya serivisi (%)",
+      "includesTax": "Ibiciro biri kuri menu birimo umusoro",
+      "rateInvalid": "Andika umubare uri hagati ya 0 na {max}, utarengeje imibare 2 nyuma y’akitso."
+    },
+    "hours": {
+      "title": "Amasaha yo gufungura",
+      "body": "Amasaha akurikije isaha y’iresitora ({timezone}). Kugeza ubu abakozi bonyine ni bo bayabona.",
+      "enable": "Shyiraho amasaha yo gufungura",
+      "open": "Irafunguye",
+      "closed": "Irafunze",
+      "opensAt": "{day}: ifungura saa",
+      "closesAt": "{day}: ifunga saa",
+      "nextDay": "umunsi ukurikira",
+      "remove": "Kuraho",
+      "addInterval": "Ongeraho amasaha",
+      "invalid": "Isaha yo gufungura n’iyo gufunga zigomba gutandukana.",
+      "days": {
+        "mon": "Kuwa mbere",
+        "tue": "Kuwa kabiri",
+        "wed": "Kuwa gatatu",
+        "thu": "Kuwa kane",
+        "fri": "Kuwa gatanu",
+        "sat": "Kuwa gatandatu",
+        "sun": "Ku cyumweru"
+      }
+    },
+    "setup": {
+      "title": "Uko sisitemu yashyizweho",
+      "body": "Byashyizweho igihe sisitemu yashyirwagaho. Vugana n’ubaha serivisi kugira ngo ubihindure.",
+      "name": "Izina ry’iresitora",
+      "currency": "Ifaranga",
+      "timezone": "Isaha y’akarere",
+      "languages": "Indimi z’abakiriya",
+      "paymentMode": "Igihe abakiriya bishyura",
+      "onlinePayments": "Kwishyura kuri interineti",
+      "aiAssistant": "Umufasha wa AI",
+      "brandColor": "Ibara ry’ikirango",
+      "modes": {
+        "PAY_FIRST": "Mbere y’uko igikoni gitangira",
+        "PAY_AFTER": "Nyuma yo kurya"
+      },
+      "modeFallback": "{effective} (byashyizwe kuri “{configured}”, ariko kwishyura kuri interineti ntibiriteguye)",
+      "on": "Birakora",
+      "off": "Ntibikora",
+      "notConfigured": "Byemejwe ariko ntibyashyizweho — abakiriya bishyurira ku meza"
+    }
   }
 }

@@ -14,6 +14,7 @@ export function useApiErrorMessage() {
       if (error.code === API_ERROR_CODES.conflict) return t('conflict', { message: error.message });
       if (error.code === API_ERROR_CODES.validation) return t('validation');
       if (error.code === API_ERROR_CODES.notFound) return t('notFound');
+      if (error.code === API_ERROR_CODES.forbidden) return t('forbidden');
       if (error.status === 0) return tCommon('network');
     }
     return tCommon('generic');

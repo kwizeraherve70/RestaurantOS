@@ -100,6 +100,27 @@ export function createFakeOrdersRepository(
         .map(toStored);
     },
 
+    async history({ statuses, tableId, number, from, to, before, limit }) {
+      const sorted = [...state.orders.values()].sort(
+        (a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
+      );
+      const cursor = before ? state.orders.get(before) : undefined;
+      return sorted
+        .filter(
+          (order) =>
+            (statuses === undefined || statuses.includes(order.status)) &&
+            (tableId === undefined || order.table.id === tableId) &&
+            (number === undefined || order.number === number) &&
+            (from === undefined || Date.parse(order.createdAt) >= from.getTime()) &&
+            (to === undefined || Date.parse(order.createdAt) < to.getTime()) &&
+            (cursor === undefined ||
+              order.createdAt < cursor.createdAt ||
+              (order.createdAt === cursor.createdAt && order.id < cursor.id)),
+        )
+        .slice(0, limit + 1)
+        .map(toStored);
+    },
+
     async transition(id, change, audit) {
       const order = state.orders.get(id);
       if (order?.status !== change.from) return null;

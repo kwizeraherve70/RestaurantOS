@@ -7,7 +7,10 @@
     "tables": "Tables et codes QR",
     "ai": "Assistant IA",
     "aiConversations": "Conversations IA",
-    "payments": "Paiements"
+    "payments": "Paiements",
+    "orders": "Commandes",
+    "staff": "Personnel",
+    "settings": "Paramètres"
   },
   "overview": {
     "title": "Aujourd’hui",
@@ -40,6 +43,18 @@
       "payments": {
         "title": "Paiements",
         "body": "Espèces, mobile money, carte et paiements en ligne ; remboursements et contrôles."
+      },
+      "orders": {
+        "title": "Commandes",
+        "body": "Toutes les commandes, passées et en cours, avec articles et paiements."
+      },
+      "staff": {
+        "title": "Personnel",
+        "body": "Comptes, rôles et mots de passe de votre équipe."
+      },
+      "settings": {
+        "title": "Paramètres",
+        "body": "TVA, frais de service et horaires d’ouverture."
       }
     }
   },
@@ -58,7 +73,8 @@
   "errors": {
     "conflict": "Impossible : {message}",
     "validation": "Certaines valeurs ne sont pas valides. Vérifiez le formulaire.",
-    "notFound": "Cet élément n’existe plus. La liste a été actualisée."
+    "notFound": "Cet élément n’existe plus. La liste a été actualisée.",
+    "forbidden": "Vous n’avez pas le droit de faire cela. Demandez au propriétaire."
   },
   "menu": {
     "title": "Menu",
@@ -260,5 +276,156 @@
     "reasonRequired": "Indiquez un motif.",
     "showAllIssues": "Tout afficher ({count})",
     "showFewer": "Afficher moins"
+  },
+  "staff": {
+    "title": "Personnel",
+    "add": "Ajouter un membre",
+    "edit": "Modifier {name}",
+    "empty": "Aucun compte pour l’instant.",
+    "name": "Nom",
+    "email": "E-mail (pour se connecter)",
+    "phone": "Téléphone",
+    "role": "Rôle",
+    "status": "Statut",
+    "lastLogin": "Dernière connexion",
+    "actions": "Actions",
+    "never": "Jamais",
+    "you": "(vous)",
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "tables": "{count, plural, one {# table} other {# tables}}",
+    "emailInvalid": "Saisissez une adresse e-mail valide.",
+    "firstPassword": "Premier mot de passe",
+    "firstPasswordHint": "Donnez ce mot de passe à la personne en privé. Elle se connecte avec son e-mail et ce mot de passe.",
+    "passwordTooShort": "Au moins {min} caractères.",
+    "ownRoleLocked": "Vous ne pouvez pas changer votre propre rôle.",
+    "managerLimits": "En tant que gérant, vous gérez les comptes cuisine et serveurs. Seul le propriétaire gère les propriétaires et les gérants.",
+    "ownerOnly": "Propriétaire seulement",
+    "resetPassword": "Nouveau mot de passe",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "deactivateConfirm": "Désactiver {name} ? La personne est déconnectée tout de suite et ne peut plus se connecter avant réactivation.",
+    "deactivateConfirmTables": "Désactiver {name} ? La personne est déconnectée tout de suite et {count, plural, one {sa # table passe} other {ses # tables passent}} à tous les serveurs jusqu’à une nouvelle attribution.",
+    "reactivateConfirm": "Réactiver {name} ? La personne pourra se reconnecter avec son mot de passe actuel.",
+    "deactivated": "{name} est désactivé(e).",
+    "reactivated": "{name} peut de nouveau se connecter.",
+    "passwordTitle": "Nouveau mot de passe pour {name}",
+    "passwordHint": "La personne est déconnectée sur tous ses appareils et se reconnecte avec le nouveau mot de passe. Donnez-le-lui en privé.",
+    "passwordHintSelf": "Vous êtes déconnecté(e) sur tous vos appareils, y compris celui-ci, et vous reconnectez avec le nouveau mot de passe.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Répétez le nouveau mot de passe",
+    "passwordMismatch": "Les deux mots de passe sont différents.",
+    "passwordReset": "Le mot de passe de {name} a été changé."
+  },
+  "orders": {
+    "title": "Commandes",
+    "number": "Numéro de commande",
+    "numberPlaceholder": "ex. 42",
+    "period": "Période",
+    "periods": {
+      "day": "Dernières 24 heures",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours",
+      "all": "Tout"
+    },
+    "status": "Statut",
+    "table": "Table",
+    "all": "Tous",
+    "empty": "Aucune commande ne correspond à ces filtres.",
+    "orderColumn": "Commande",
+    "time": "Passée",
+    "total": "Total",
+    "paid": "Payé",
+    "actions": "Actions",
+    "itemCount": "{count, plural, one {# article} other {# articles}}",
+    "view": "Voir",
+    "viewOrder": "Voir la commande n° {number}",
+    "loadMore": "Afficher plus de commandes",
+    "detailTitle": "Commande n° {number}",
+    "detailLoading": "Commande",
+    "tableLabel": "Table {label}",
+    "viaAssistant": "Via l’assistant IA",
+    "items": "Articles",
+    "orderNote": "Note :",
+    "subtotal": "Sous-total",
+    "serviceCharge": "Frais de service",
+    "tax": "TVA",
+    "timeline": "Historique",
+    "cancelReason": "Motif d’annulation :",
+    "payments": "Paiements",
+    "noPayments": "Aucun paiement enregistré.",
+    "cancelOrder": "Annuler la commande",
+    "events": {
+      "createdAt": "Créée",
+      "placedAt": "Envoyée en cuisine",
+      "acceptedAt": "Acceptée",
+      "preparingAt": "En préparation",
+      "readyAt": "Prête",
+      "servedAt": "Servie",
+      "completedAt": "Terminée",
+      "cancelledAt": "Annulée"
+    },
+    "cancel": {
+      "title": "Annuler la commande n° {number}",
+      "reason": "Motif (visible par le client)",
+      "reasonPlaceholder": "ex. le client est parti",
+      "reasonRequired": "Indiquez un motif.",
+      "confirm": "Annuler la commande"
+    },
+    "cancelPaidHint": "Cette commande a des paiements. Après l’annulation, remboursez-les ou annulez-les dans Paiements."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "saved": "Paramètres enregistrés. Les nouvelles commandes les utilisent ; les commandes déjà passées gardent leurs totaux.",
+    "pricing": {
+      "title": "TVA et frais de service",
+      "body": "Appliqués aux nouvelles commandes, calculés sur le sous-total.",
+      "tax": "TVA (%)",
+      "serviceCharge": "Frais de service (%)",
+      "includesTax": "Les prix du menu incluent déjà la TVA",
+      "rateInvalid": "Saisissez un nombre de 0 à {max}, avec 2 décimales au plus."
+    },
+    "hours": {
+      "title": "Horaires d’ouverture",
+      "body": "Heures du fuseau du restaurant ({timezone}). Visibles par le personnel seulement pour l’instant.",
+      "enable": "Définir les horaires",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "opensAt": "{day} : ouvre à",
+      "closesAt": "{day} : ferme à",
+      "nextDay": "lendemain",
+      "remove": "Retirer",
+      "addInterval": "Ajouter des horaires",
+      "invalid": "L’ouverture et la fermeture doivent être différentes.",
+      "days": {
+        "mon": "Lundi",
+        "tue": "Mardi",
+        "wed": "Mercredi",
+        "thu": "Jeudi",
+        "fri": "Vendredi",
+        "sat": "Samedi",
+        "sun": "Dimanche"
+      }
+    },
+    "setup": {
+      "title": "Configuration de l’installation",
+      "body": "Définie à l’installation. Contactez votre prestataire pour la modifier.",
+      "name": "Nom du restaurant",
+      "currency": "Devise",
+      "timezone": "Fuseau horaire",
+      "languages": "Langues des clients",
+      "paymentMode": "Quand les clients paient",
+      "onlinePayments": "Paiement en ligne",
+      "aiAssistant": "Assistant IA",
+      "brandColor": "Couleur de marque",
+      "modes": {
+        "PAY_FIRST": "Avant la préparation",
+        "PAY_AFTER": "Après le repas"
+      },
+      "modeFallback": "{effective} (réglé sur « {configured} », mais le paiement en ligne n’est pas prêt)",
+      "on": "Activé",
+      "off": "Désactivé",
+      "notConfigured": "Activé mais non configuré — paiement à table"
+    }
   }
 }

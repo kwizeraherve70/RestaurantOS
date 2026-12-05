@@ -7,11 +7,14 @@ import { cn } from '@/lib/cn';
 
 const LINKS = [
   { href: '/admin', key: 'overview' },
+  { href: '/admin/orders', key: 'orders' },
   { href: '/admin/menu', key: 'menu' },
   { href: '/admin/tables', key: 'tables' },
+  { href: '/admin/staff', key: 'staff' },
   { href: '/admin/payments', key: 'payments' },
   { href: '/admin/ai', key: 'ai' },
   { href: '/admin/ai/conversations', key: 'aiConversations' },
+  { href: '/admin/settings', key: 'settings' },
 ] as const;
 
 /** Admin section navigation (sidebar on large screens, a row of links below). */

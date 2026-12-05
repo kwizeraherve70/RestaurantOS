@@ -135,6 +135,16 @@ export function createFakeTablesRepository(state: FakeTablesState) {
     async delete(id) {
       state.tables.delete(id);
     },
+    async unassignWaiter(userId) {
+      let count = 0;
+      for (const table of state.tables.values()) {
+        if (table.assignedWaiterId === userId) {
+          table.assignedWaiterId = null;
+          count += 1;
+        }
+      }
+      return count;
+    },
 
     async openOrJoinSession(tableId) {
       const existing = openSessionOf(tableId);

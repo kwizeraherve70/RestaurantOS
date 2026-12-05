@@ -15,6 +15,7 @@ import { createAuthRouter } from '@/modules/auth/auth.router';
 import type { AuthRouterOptions } from '@/modules/auth/auth.router';
 import type { AuthService } from '@/modules/auth/auth.service';
 import { createStaffRouter } from '@/modules/auth/staff.router';
+import type { StaffService } from '@/modules/auth/staff.service';
 import { createHealthRouter } from '@/modules/health/health.router';
 import { createMenuRouter } from '@/modules/menu/menu.router';
 import type { MenuService } from '@/modules/menu/menu.service';
@@ -39,6 +40,7 @@ import type { TablesService } from '@/modules/tables/tables.service';
 export interface AppDependencies {
   restaurantConfig: RestaurantConfig;
   authService: AuthService;
+  staffService: StaffService;
   menuService: MenuService;
   tablesService: TablesService;
   ordersService: OrdersService;
@@ -92,8 +94,11 @@ export function createApp(deps: AppDependencies): Express {
     }),
   );
 
-  app.use(`${API_PREFIX}/staff`, createStaffRouter(deps.authService));
-  app.use(`${API_PREFIX}/restaurant`, createRestaurantRouter(deps.restaurantService));
+  app.use(`${API_PREFIX}/staff`, createStaffRouter(deps.authService, deps.staffService));
+  app.use(
+    `${API_PREFIX}/restaurant`,
+    createRestaurantRouter(deps.restaurantService, deps.authService),
+  );
 
   app.use(
     `${API_PREFIX}/menu`,

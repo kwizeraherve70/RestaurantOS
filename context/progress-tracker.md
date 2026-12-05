@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 3 · Payments — built on branch `phase-3/payments`** (not pushed yet). Phase 1 (PR #1) and Phase 2 (PR #2) are merged to `main`; their translation review, device testing and live LLM check are still open (see Next Up).
+- **Between Phase 3 and Phase 4 — missing admin screens** (staff, order history, settings) on branch `admin-screens`, PR #4 open. Phases 1–3 are merged (PRs #1–#3); their translation review, device testing, live LLM check and real Dodo test checkout are still open (see Next Up).
 
 ## Current Goal
 
-- Phase 3 (payments): online payment through **Dodo Payments** (user decision 2026-12-04), plus cash / mobile money / card recorded by waiters. Remaining: a Dodo test-mode account and a real test checkout, then push + PR. ⚠️ Dodo's merchant policy says it supports digital products only and excludes physical goods and in-person services — the live account may be refused (see Open Questions).
+- Make the admin dashboard complete enough to hand to an owner before Phase 4 (user request 2026-12-05): staff management, order history, restaurant settings. Analytics stays in Phase 5. ⚠️ Dodo's merchant policy excludes physical goods and in-person services — the live account may be refused (see Open Questions).
 
 ## Roadmap
 
@@ -17,7 +17,7 @@ Update this file whenever the current phase, active feature, or implementation s
 | 0 · Foundations | pnpm + Turborepo monorepo, TS/ESLint/Prettier, Docker Compose (postgres, redis, api, web, worker), Prisma schema v1 + Demo Bistro seed, auth + roles, restaurant config loader, next-intl (en/rw/fr), theme tokens | Done | — |
 | 1 · Ordering MVP | Admin: menu, modifiers, tables, QR generation · Customer: menu, cart, place order (pay at table), tracking · Kitchen queue · Waiter: tables, ready notifications, assistance requests · Socket.IO events | Done (merged PR #1) — translation review + device testing open | — |
 | 2 · AI assistant | LangGraph agent, menu/cart/handoff tools, AI config screen, conversation log + review, multilingual replies | Done (merged PR #2) — live LLM check + RW/FR review open | API keys in `.env` |
-| 3 · Payments | Gateway interface + Dodo Payments adapter, signed webhooks, pay-first vs pay-after, staff-recorded cash/MoMo/card, payments view + reconciliation, refunds | Built (branch `phase-3/payments`) — real Dodo test checkout open | Dodo account (test + live), exchange rate |
+| 3 · Payments | Gateway interface + Dodo Payments adapter, signed webhooks, pay-first vs pay-after, staff-recorded cash/MoMo/card, payments view + reconciliation, refunds | Done (merged PR #3) — real Dodo test checkout open | Dodo account (test + live), exchange rate |
 | 4 · Ops & pilot | Provision/deploy/backup/restore scripts, monitoring + alerts, per-instance branding, pilot install in Kigali, staff training | — | Pilot restaurant, VPS, domain |
 | 5 · Analytics & polish | Sales, top items, peak hours, AOV, AI conversion insights, printable QR stands, installs #2–3 | — | — |
 
@@ -84,6 +84,13 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Verified: api 369 tests (+37: service flows with a fake gateway, real-SDK adapter tests with stubbed HTTP and real Standard Webhooks signatures, currency conversion, env setup); web 24; typecheck, lint, format, production build. Prisma repository checked against the local DB (CAS updates, amountPaid, totals, reconciliation SQL, webhook dedupe). Live stack with a local webhook secret: signed `payment.succeeded` through the Next.js proxy → 200 and order settled; replay ignored; tampered body → 401. Screens checked in Chrome at 375 and 1280 px (EN/RW/FR guest, waiter dialog, admin page; fixed a page overflow and a paid-order cancel button found there).
   - Not verified: any call to Dodo itself (no account/keys) — checkout creation, real webhook payloads, refunds, and whether RWF-priced bills charge correctly in USD; real devices.
 
+- 2026-12-05 — **Admin screens: staff, orders, settings.** Migration `20261205100000_staff_password_changed_at` (additive: nullable `users.passwordChangedAt`).
+  - **Staff** (`/admin/staff`, `auth` module: `staff.repository/service`, routes on `/staff`): list every account; add (first password set by the manager, ≥10 chars); edit name/email/phone/role; deactivate/reactivate; reset password. Rules: owners manage everyone, managers only kitchen/waiter accounts and roles (`manageableRoles` in `@resto/shared`); nobody changes their own role or deactivates themselves (so an active owner always remains); a reset signs the person out everywhere (sessions issued before `passwordChangedAt` are rejected); a waiter who is deactivated or given another role is taken off their tables first (`tablesService.releaseWaiter`). Audited: `staff.created`, `staff.updated` (changed fields only), `staff.password_reset` (never the password).
+  - **Orders** (`/admin/orders`, `GET /orders/history`): newest first, cursor paging (50 per page, "Show more"), filters period / status / table, or an order number across all time; detail dialog with lines, totals, timeline, cancel reason, payments, and cancel-with-reason for unfinished orders (warns when the order has payments). Live refresh on order and payment events.
+  - **Settings** (`/admin/settings`, `GET/PUT /restaurant/settings`): tax %, service charge % (0–50 %), prices include tax, opening hours per weekday (up to 3 intervals; close before open = past midnight); audited `restaurant.settings_updated`. Name, currency, time zone, languages, payment mode, feature flags and brand colour come from the config file and are shown read-only.
+  - Verified: typecheck, lint, build, tests (api 424 = +55: RBAC per route × role, manager limits, self-protection, session cut-off after reset and deactivation, table release, duplicate email, audit contents, history paging/filters, settings validation and audit; web 31 = +7). By hand against Postgres through the Next.js proxy: create (201) / duplicate (409) / manager creating a manager (403) / new account signs in / reset → old session 401, new password 200 / deactivate → session 401 and its table unassigned / owner self-deactivate 403; audit rows checked in `audit_logs`; settings update with an overnight interval and a 400 on 90 % tax; kitchen gets 403 on settings and history; history cursor paging, status and number filters. Screens checked at 375 and 1280 px in EN/RW/FR: no horizontal overflow, no missing keys (fixed during the check: staff emails broke mid-word and row buttons wrapped).
+  - Not verified: the Playwright e2e (unchanged flow; skipped to stay under the login rate limit after manual checks); real devices. Local test data left behind: deactivated account `livecheck@demo-bistro.test`, opening hours on Demo Bistro, and orders #25–28 from Phase 3 checks.
+
 ## In Progress
 
 - None.
@@ -101,7 +108,9 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
   - Create a Dodo Payments account (test mode): a one-time product with Pay What You Want on (USD), a webhook endpoint at `<PUBLIC_WEB_URL>/api/v1/payments/webhooks/dodo` subscribed to payment and refund events; put `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PRODUCT_ID`, `DODO_EXCHANGE_RATE`, `PUBLIC_WEB_URL` in `.env`.
   - Pay a test order with card 4242 4242 4242 4242, then a declined card (4000 0000 0000 0002); refund one from `/admin/payments`.
   - Ask Dodo whether a restaurant (in-person meals) can use a live account before relying on it.
-  - Native review of RW/FR payment strings. Push `phase-3/payments` and open the PR.
+  - Native review of RW/FR payment strings.
+- **Admin screens sign-off:** native review of the RW/FR staff, orders and settings strings; try them on a phone; merge PR #4.
+- **Phase 4** (ops & pilot) once a pilot restaurant, a VPS and a domain are available.
 
 ## Open Questions
 
@@ -139,7 +148,9 @@ Target timeline from `plan.md`: ~16 weeks for phases 0–5.
 - **Late threshold:** kitchen tickets are flagged late after 15 minutes. Confirm per restaurant (could become config).
 - **Rejoining after close:** opening the table link again after staff closed the session starts a new session (anyone with the printed code can order). Rotating the QR code is the mitigation. Acceptable?
 - **Confirmations:** cancel/close/delete use the browser's confirm box for now; fine for the pilot?
-- **Managers cancelling later orders:** the state machine lets managers cancel PREPARING/READY/SERVED orders, but no screen offers it yet (kitchen screen only rejects PLACED/ACCEPTED). Add to an admin orders view?
+- **Opening hours:** stored and shown to staff only. Should guests see them, and should ordering be blocked outside opening hours?
+- **Staff passwords:** managers set first and reset passwords and hand them over in person; there is no "change my own password" screen or email reset. Enough for the pilot?
+- **Editable branding / payment mode:** kept in the config file (invariant 2) and read-only in `/admin/settings`. Move any of them into the admin screen?
 - **AI limits:** 30 guest messages per session (configurable per restaurant) and 20 chat messages/min per IP. Confirm once real usage and LLM costs are known.
 - **Chat logs retention:** conversations are kept indefinitely; decide a retention period (privacy notice).
 - **Integration tests against Postgres:** add a DB-backed test job (e.g. a throwaway database in CI) for repositories?

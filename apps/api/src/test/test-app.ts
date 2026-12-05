@@ -2,12 +2,20 @@ import bcrypt from 'bcryptjs';
 import { pino } from 'pino';
 
 import type { LlmProvider } from '@resto/ai';
-import type { PaymentMode, PricingSettings, RestaurantConfig, Role } from '@resto/shared';
+import type {
+  OpeningHours,
+  PaymentMode,
+  PricingSettings,
+  RestaurantConfig,
+  Role,
+} from '@resto/shared';
 
 import { createApp } from '@/app';
 import { createAiService } from '@/modules/ai/ai.service';
 import type { AuthRepository, AuthUserRecord } from '@/modules/auth/auth.repository';
+import type { SettingsAuditEntry } from '@/modules/restaurant/restaurant.repository';
 import { createAuthService } from '@/modules/auth/auth.service';
+import { createStaffService } from '@/modules/auth/staff.service';
 import { createMenuService } from '@/modules/menu/menu.service';
 import { createOrdersService } from '@/modules/orders/orders.service';
 import { createPaymentsService } from '@/modules/payments/payments.service';
@@ -22,6 +30,7 @@ import { createFakeOrdersRepository } from './fake-orders-repository';
 import { createFakePaymentGateway } from './fake-payment-gateway';
 import { createFakePaymentsRepository } from './fake-payments-repository';
 import { createFakeServiceRepository } from './fake-service-repository';
+import { createFakeStaffRepository } from './fake-staff-repository';
 import { createFakeTablesRepository, seedFakeTables } from './fake-tables-repository';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -57,6 +66,7 @@ export function makeUser(role: Role, overrides: Partial<AuthUserRecord> = {}): A
     role,
     active: true,
     passwordHash,
+    passwordChangedAt: null,
     ...overrides,
   };
 }
@@ -97,6 +107,8 @@ export function createTestApp(
     paymentGateway?: boolean;
     checkoutRateLimit?: { windowMs: number; limit: number };
     now?: () => Date;
+    /** Clock of the staff service (password resets); real time by default, like logins. */
+    staffNow?: () => Date;
   } = {},
 ) {
   const fake = createFakeAuthRepository(
@@ -127,11 +139,34 @@ export function createTestApp(
     const table = tables.state.tables.get(tableId);
     return { label: table?.label ?? '?', assignedWaiterId: table?.assignedWaiterId ?? null };
   });
-  const pricing = options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true };
+  const settings: {
+    pricing: PricingSettings;
+    openingHours: OpeningHours | null;
+    audit: SettingsAuditEntry[];
+  } = {
+    pricing: options.pricing ?? { taxRateBps: 0, serviceChargeBps: 0, pricesIncludeTax: true },
+    openingHours: null,
+    audit: [],
+  };
   const gateway = options.paymentGateway ? createFakePaymentGateway() : null;
   const onlinePayments = (options.onlinePayments ?? false) && gateway !== null;
   const restaurantService = createRestaurantService(
-    { findPricingSettings: async () => pricing },
+    {
+      findPricingSettings: async () => ({ ...settings.pricing }),
+      findSettings: async () => ({
+        pricing: { ...settings.pricing },
+        openingHours: structuredClone(settings.openingHours),
+      }),
+      async updateSettings({ openingHours, ...pricing }, audit) {
+        settings.pricing = { ...settings.pricing, ...pricing };
+        if (openingHours !== undefined) settings.openingHours = openingHours;
+        settings.audit.push(audit);
+        return {
+          pricing: { ...settings.pricing },
+          openingHours: structuredClone(settings.openingHours),
+        };
+      },
+    },
     {
       ...testRestaurantConfig,
       ordering: { paymentMode: options.paymentMode ?? 'PAY_AFTER' },
@@ -176,6 +211,17 @@ export function createTestApp(
     orders: ordersService,
     generateQrToken: () => `rotated-qr-token-${String(++qrCounter).padStart(8, '0')}`,
   });
+  const staff = createFakeStaffRepository(
+    fake.users,
+    (userId) =>
+      [...tables.state.tables.values()].filter((table) => table.assignedWaiterId === userId).length,
+  );
+  const staffService = createStaffService({
+    repository: staff.repository,
+    floor: tablesService,
+    hashCost: 4,
+    now: options.staffNow,
+  });
   const service = createFakeServiceRepository({
     tableInfo: (tableId) => {
       const table = tables.state.tables.get(tableId);
@@ -214,6 +260,7 @@ export function createTestApp(
   const app = createApp({
     restaurantConfig: testRestaurantConfig,
     authService,
+    staffService,
     menuService,
     tablesService,
     ordersService,
@@ -238,6 +285,8 @@ export function createTestApp(
     app,
     authService,
     users: fake.users,
+    staffState: staff.state,
+    settingsState: settings,
     menuState: menu.state,
     tablesState: tables.state,
     ordersState: orders.state,

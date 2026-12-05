@@ -6,9 +6,16 @@ import {
   changeOrderStatusInputSchema,
   guestCancelOrderInputSchema,
   listOrdersQuerySchema,
+  orderHistoryQuerySchema,
   placeOrderInputSchema,
 } from '@resto/shared';
-import type { GuestSessionResponse, Order, OrderListResponse, StaffUser } from '@resto/shared';
+import type {
+  GuestSessionResponse,
+  Order,
+  OrderHistoryResponse,
+  OrderListResponse,
+  StaffUser,
+} from '@resto/shared';
 
 import { AppError } from '@/lib/app-error';
 import { createRateLimit } from '@/middleware/rate-limit';
@@ -42,6 +49,7 @@ function staffOf(req: Request): StaffUser {
 /**
  * Access:
  * - `/guest/*` — the guest's own table session (guest cookie).
+ * - `GET /history` — manager, owner.
  * - `GET /`, `GET /:id`, `POST /:id/status` — all staff; which status changes each role may
  *   make is decided by the orders state machine, not here.
  */
@@ -98,6 +106,18 @@ export function createOrdersRouter(options: OrdersRouterOptions): Router {
     const body: OrderListResponse = { orders: await ordersService.list(query) };
     res.json(body);
   });
+
+  // Before `/:id`. Past orders and their totals are for managers only.
+  router.get(
+    '/history',
+    requireAuth(authService),
+    requireRole('manager', 'owner'),
+    async (req, res) => {
+      const query = orderHistoryQuerySchema.parse(req.query);
+      const body: OrderHistoryResponse = await ordersService.history(query);
+      res.json(body);
+    },
+  );
 
   router.get('/:id', ...staff, async (req, res) => {
     const { id } = idParamsSchema.parse(req.params);

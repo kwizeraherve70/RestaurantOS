@@ -97,6 +97,7 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
 
     async verifySession(token) {
       let subject: string | undefined;
+      let issuedAtSeconds = 0;
       try {
         const { payload } = await jwtVerify(token, secret, {
           issuer,
@@ -106,6 +107,7 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
         });
         if (!isRole(payload.role)) throw new Error('Missing role claim');
         subject = payload.sub;
+        issuedAtSeconds = payload.iat ?? 0;
       } catch {
         throw AppError.unauthenticated('Session is invalid or expired');
       }
@@ -114,6 +116,13 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
       // Re-read the user so deactivation and role changes take effect immediately.
       const record = await repository.findById(subject);
       if (!record || !record.active) throw AppError.unauthenticated('Session is no longer valid');
+      // A password reset signs the person out everywhere. `iat` has whole-second precision.
+      if (
+        record.passwordChangedAt &&
+        issuedAtSeconds < Math.floor(record.passwordChangedAt.getTime() / 1000)
+      ) {
+        throw AppError.unauthenticated('Session is no longer valid');
+      }
       return toStaffUser(record);
     },
 
